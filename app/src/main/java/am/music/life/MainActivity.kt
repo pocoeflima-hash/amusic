@@ -1,0 +1,88 @@
+package am.music.life
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+
+class MainActivity : ComponentActivity() {
+    private var controller by mutableStateOf<MediaController?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF64D2FF),
+                    background = Color(0xFF0B0D12),
+                    surface = Color(0xFF0B0D12),
+                    surfaceContainer = Color(0xFF171B24),
+                )
+            ) { App(controller) }
+        }
+    }
+
+    private var future: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
+
+    override fun onStart() {
+        super.onStart()
+        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+        val f = MediaController.Builder(this, token).buildAsync()
+        future = f
+        f.addListener({ if (!f.isCancelled) controller = f.get() }, ContextCompat.getMainExecutor(this))
+    }
+
+    override fun onStop() {
+        future?.let { MediaController.releaseFuture(it) }
+        controller = null
+        super.onStop()
+    }
+}
+
+@Composable
+private fun App(controller: MediaController?) {
+    val context = LocalContext.current
+    val audioPermission =
+        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+    var granted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, audioPermission) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result -> granted = result[audioPermission] ?: granted }
+
+    val permissions = remember {
+        if (Build.VERSION.SDK_INT >= 33) arrayOf(audioPermission, Manifest.permission.POST_NOTIFICATIONS)
+        else arrayOf(audioPermission)
+    }
+    LaunchedEffect(Unit) { if (!granted) launcher.launch(permissions) }
+
+    val songs by produceState<List<Song>?>(null, granted) {
+        if (granted) value = loadSongs(context)
+    }
+
+    LibraryScreen(
+        songs = songs,
+        granted = granted,
+        controller = controller,
+        onRequestPermission = { launcher.launch(permissions) },
+    )
+}
