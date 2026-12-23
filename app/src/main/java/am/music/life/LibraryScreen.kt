@@ -27,6 +27,30 @@ import androidx.media3.session.MediaController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+
+private enum class Tab(val label: String, val icon: ImageVector) {
+    Home("Beranda", Icons.Rounded.Home),
+    Library("Pustaka", Icons.Rounded.LibraryMusic),
+    Search("Mencari", Icons.Rounded.Search),
+}
+
+private enum class Category(val label: String, val icon: ImageVector) {
+    All("Semua Lagu", Icons.Rounded.MusicNote),
+    Favorites("Favorit", Icons.Rounded.Favorite),
+    Album("Album", Icons.Rounded.Album),
+    Artist("Artis", Icons.Rounded.Person),
+    Folder("Folder", Icons.Rounded.Folder),
+}
 
 @Composable
 fun LibraryScreen(
@@ -35,11 +59,12 @@ fun LibraryScreen(
     controller: MediaController?,
     onRequestPermission: () -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val shown = remember(songs, query) {
-        songs.orEmpty().filter {
-            it.title.contains(query, ignoreCase = true) || it.artist.contains(query, ignoreCase = true)
-        }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("amusic", Context.MODE_PRIVATE) }
+    var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet())!!.toSet()) }
+    val toggleFavorite = { id: String ->
+        favorites = if (id in favorites) favorites - id else favorites + id
+        prefs.edit().putStringSet("favorites", favorites).apply()
     }
 
     var current by remember { mutableStateOf<MediaItem?>(null) }
@@ -56,47 +81,160 @@ fun LibraryScreen(
         controller?.addListener(listener)
         onDispose { controller?.removeListener(listener) }
     }
-    var showPlayer by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        bottomBar = {
-            current?.let { item ->
-                MiniPlayer(item, playing, controller) { showPlayer = true }
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+    var category by rememberSaveable { mutableStateOf<Category?>(null) }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showPlayer by rememberSaveable { mutableStateOf(false) }
+    val haze = remember { HazeState() }
+
+    BackHandler(tab == Tab.Library && category != null) {
+        if (group != null) group = null else category = null
+    }
+
+    val play = { list: List<Song>, index: Int ->
+        controller?.run {
+            setMediaItems(list.map { it.toMediaItem() }, index, 0L)
+            prepare()
+            play()
+        }
+        Unit
+    }
+
+    @Composable
+    fun SongList(list: List<Song>, title: String) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "header") { Header(title, "${list.size} lagu") }
+            itemsIndexed(list, key = { _, s -> s.id }, contentType = { _, _ -> "song" }) { index, song ->
+                val id = song.id.toString()
+                SongRow(song, current?.mediaId == id, id in favorites, { toggleFavorite(id) }) { play(list, index) }
             }
         }
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text("Cari lagu atau artis") },
-                leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
-            when {
-                !granted -> Center { Button(onClick = onRequestPermission) { Text("Izinkan akses musik") } }
-                songs == null -> Center { CircularProgressIndicator() }
-                shown.isEmpty() -> Center { Text("Tidak ada lagu") }
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    itemsIndexed(shown, key = { _, s -> s.id }, contentType = { _, _ -> "song" }) { index, song ->
-                        SongRow(song, isCurrent = current?.mediaId == song.id.toString()) {
-                            controller?.run {
-                                setMediaItems(shown.map { it.toMediaItem() }, index, 0L)
-                                prepare()
-                                play()
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().haze(haze)) {
+            Backdrop(current?.mediaMetadata?.artworkUri)
+            Box(Modifier.statusBarsPadding()) {
+                when {
+                    !granted -> Center { Button(onClick = onRequestPermission) { Text("Izinkan akses musik") } }
+                    songs == null -> Center { CircularProgressIndicator() }
+                    tab == Tab.Home -> SongList(songs, "aMusic")
+                    tab == Tab.Search -> {
+                        val found = remember(songs, query) {
+                            songs.filter {
+                                it.title.contains(query, true) || it.artist.contains(query, true) ||
+                                    it.album.contains(query, true)
+                            }
+                        }
+                        Column {
+                            OutlinedTextField(
+                                value = query,
+                                onValueChange = { query = it },
+                                placeholder = { Text("Cari lagu, artis, album") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(28.dp),
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            )
+                            SongList(found, "Hasil")
+                        }
+                    }
+                    else -> {
+                        val selected = category
+                        val keyOf: (Song) -> String = when (selected) {
+                            Category.Album -> Song::album
+                            Category.Artist -> Song::artist
+                            else -> Song::folder
+                        }
+                        when {
+                            selected == null -> LazyColumn(
+                                contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                item { Header("Pustaka", "${songs.size} lagu") }
+                                items(Category.entries) { c ->
+                                    GroupRow(c.icon, c.label) { category = c; group = null }
+                                }
+                            }
+                            selected == Category.All -> SongList(songs, selected.label)
+                            selected == Category.Favorites ->
+                                SongList(remember(songs, favorites) { songs.filter { it.id.toString() in favorites } }, selected.label)
+                            else -> {
+                                val groups = remember(songs, selected) { songs.groupBy(keyOf).toSortedMap(String.CASE_INSENSITIVE_ORDER) }
+                                val name = group
+                                if (name == null) {
+                                    val names = remember(groups) { groups.keys.toList() }
+                                    LazyColumn(contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        item { Header(selected.label, "${names.size}") }
+                                        items(names) { n -> GroupRow(selected.icon, n) { group = n } }
+                                    }
+                                } else {
+                                    SongList(remember(groups, name) { songs.filter { keyOf(it) == name } }, name)
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
 
-    val item = current
-    if (showPlayer && item != null && controller != null) {
-        PlayerSheet(item, playing, controller) { showPlayer = false }
+        Column(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            current?.let { item -> MiniPlayer(item, playing, controller, haze) { showPlayer = true } }
+            Row(Modifier.fillMaxWidth().frosted(haze).padding(6.dp)) {
+                Tab.entries.forEach { t ->
+                    val tint = if (t == tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    Column(
+                        Modifier.weight(1f)
+                            .then(if (t == tab) Modifier.glass(24.dp) else Modifier.clip(RoundedCornerShape(24.dp)))
+                            .clickable { if (tab == t) { category = null; group = null }; tab = t }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(t.icon, null, tint = tint)
+                        Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
+        val item = current
+        AnimatedVisibility(
+            showPlayer && item != null && controller != null,
+            enter = slideInVertically { it },
+            exit = slideOutVertically { it },
+        ) {
+            if (item != null && controller != null) {
+                NowPlaying(item, playing, controller, item.mediaId in favorites, { toggleFavorite(item.mediaId) }) {
+                    showPlayer = false
+                }
+            }
+        }
+    }
+}
+
+private val ListPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 200.dp)
+
+@Composable
+private fun Header(title: String, subtitle: String) {
+    Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun GroupRow(icon: ImageVector, name: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().glass().clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+        Text(name, Modifier.weight(1f).padding(horizontal = 14.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Rounded.ChevronRight, null)
     }
 }
 
@@ -122,13 +260,16 @@ private fun Cover(data: Any?, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SongRow(song: Song, isCurrent: Boolean, onClick: () -> Unit) {
+private fun SongRow(
+    song: Song,
+    isCurrent: Boolean,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth()
-            .background(if (isCurrent) colors.surfaceContainer else colors.background)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().glass().clickable(onClick = onClick).padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Cover(song.art, 52.dp)
@@ -138,64 +279,108 @@ private fun SongRow(song: Song, isCurrent: Boolean, onClick: () -> Unit) {
                 color = if (isCurrent) colors.primary else colors.onBackground,
             )
             Text(
-                song.artist, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                "${song.artist} • ${song.album}", maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
             )
         }
-        if (isCurrent) Icon(Icons.Rounded.GraphicEq, "Sedang diputar", tint = colors.primary)
-    }
-}
-
-@Composable
-private fun PlayButton(playing: Boolean, controller: MediaController?) {
-    FilledIconButton(onClick = { controller?.run { if (isPlaying) pause() else play() } }) {
-        Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda")
-    }
-}
-
-@Composable
-private fun MiniPlayer(item: MediaItem, playing: Boolean, controller: MediaController?, onOpen: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClick = onOpen).navigationBarsPadding().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Cover(item.mediaMetadata.artworkUri, 44.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(item.mediaMetadata.title?.toString().orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    item.mediaMetadata.artist?.toString().orEmpty(), maxLines = 1,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            PlayButton(playing, controller)
+        IconButton(onClick = onFavorite) {
+            Icon(
+                if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorit",
+                tint = if (favorite) colors.primary else colors.onSurfaceVariant,
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayerSheet(item: MediaItem, playing: Boolean, controller: MediaController, onClose: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(true)) {
+private fun PlayButton(playing: Boolean, controller: MediaController?, size: Dp = 44.dp) {
+    FilledIconButton(
+        onClick = { controller?.run { if (isPlaying) pause() else play() } },
+        modifier = Modifier.size(size),
+    ) {
+        Icon(
+            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar atau jeda",
+            Modifier.size(size * 0.6f),
+        )
+    }
+}
+
+@Composable
+private fun MiniPlayer(item: MediaItem, playing: Boolean, controller: MediaController?, haze: HazeState, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().frosted(haze).clickable(onClick = onOpen).padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cover(item.mediaMetadata.artworkUri, 44.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(item.mediaMetadata.title?.toString().orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.mediaMetadata.artist?.toString().orEmpty(), maxLines = 1, style = MaterialTheme.typography.bodySmall)
+        }
+        PlayButton(playing, controller)
+        IconButton(onClick = { controller?.seekToNext() }) { Icon(Icons.Rounded.SkipNext, "Berikutnya") }
+    }
+}
+
+@Composable
+private fun NowPlaying(
+    item: MediaItem,
+    playing: Boolean,
+    controller: MediaController,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+    onClose: () -> Unit,
+) {
+    BackHandler(onBack = onClose)
+    var shuffle by remember { mutableStateOf(controller.shuffleModeEnabled) }
+    var repeat by remember { mutableIntStateOf(controller.repeatMode) }
+    val accent = MaterialTheme.colorScheme.primary
+    val normal = MaterialTheme.colorScheme.onSurface
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Backdrop(item.mediaMetadata.artworkUri)
         Column(
-            Modifier.fillMaxWidth().padding(24.dp),
+            Modifier.fillMaxSize().systemBarsPadding().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Cover(item.mediaMetadata.artworkUri, 280.dp)
-            Spacer(Modifier.height(24.dp))
-            Text(
-                item.mediaMetadata.title?.toString().orEmpty(), maxLines = 2,
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(item.mediaMetadata.artist?.toString().orEmpty(), maxLines = 1)
+            Row(Modifier.fillMaxWidth().glass(30.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.KeyboardArrowDown, "Tutup") }
+                Text("SEDANG MEMUTAR", color = accent, style = MaterialTheme.typography.labelMedium)
+            }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Cover(item.mediaMetadata.artworkUri, minOf(maxWidth, maxHeight, 340.dp) - 16.dp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        item.mediaMetadata.title?.toString().orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                    )
+                    Text(item.mediaMetadata.artist?.toString().orEmpty(), maxLines = 1)
+                }
+                IconButton(onClick = onFavorite) {
+                    Icon(
+                        if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorit",
+                        tint = if (favorite) accent else normal,
+                    )
+                }
+            }
             SeekBar(controller)
             Row(
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                Modifier.fillMaxWidth().glass(40.dp).padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(onClick = { shuffle = !shuffle; controller.shuffleModeEnabled = shuffle }) {
+                    Icon(Icons.Rounded.Shuffle, "Acak", tint = if (shuffle) accent else normal)
+                }
                 IconButton(onClick = { controller.seekToPrevious() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya") }
-                PlayButton(playing, controller)
+                PlayButton(playing, controller, 68.dp)
                 IconButton(onClick = { controller.seekToNext() }) { Icon(Icons.Rounded.SkipNext, "Berikutnya") }
+                IconButton(onClick = { repeat = (repeat + 1) % 3; controller.repeatMode = repeat }) {
+                    Icon(
+                        if (repeat == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, "Ulangi",
+                        tint = if (repeat == Player.REPEAT_MODE_OFF) normal else accent,
+                    )
+                }
             }
         }
     }

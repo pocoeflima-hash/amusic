@@ -11,7 +11,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Immutable
-data class Song(val id: Long, val title: String, val artist: String, val uri: Uri, val art: Uri)
+data class Song(
+    val id: Long, val title: String, val artist: String, val uri: Uri, val art: Uri,
+    val album: String, val folder: String,
+)
 
 suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
     val audio = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
@@ -21,6 +24,8 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
         MediaStore.Audio.Media.TITLE,
         MediaStore.Audio.Media.ARTIST,
         MediaStore.Audio.Media.ALBUM_ID,
+        MediaStore.Audio.Media.ALBUM,
+        @Suppress("DEPRECATION") MediaStore.Audio.Media.DATA,
     )
     buildList {
         context.contentResolver.query(
@@ -36,6 +41,8 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
                         artist = c.getString(2) ?: "Tidak diketahui",
                         uri = ContentUris.withAppendedId(audio, id),
                         art = ContentUris.withAppendedId(albumArt, c.getLong(3)),
+                        album = c.getString(4) ?: "Tidak diketahui",
+                        folder = c.getString(5)?.substringBeforeLast('/')?.substringAfterLast('/') ?: "Lainnya",
                     )
                 )
             }

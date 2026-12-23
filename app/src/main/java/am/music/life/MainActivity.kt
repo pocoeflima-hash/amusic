@@ -33,7 +33,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = Color(0xFF64D2FF),
+                    primary = Color(0xFFFF2D55),
+                    onPrimary = Color.White,
+                    onBackground = Color.White,
+                    onSurface = Color.White,
                     background = Color(0xFF0B0D12),
                     surface = Color(0xFF0B0D12),
                     surfaceContainer = Color(0xFF171B24),
