@@ -10,11 +10,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.core.content.ContextCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -33,7 +38,10 @@ class MainActivity : ComponentActivity() {
                     surface = Color(0xFF0B0D12),
                     surfaceContainer = Color(0xFF171B24),
                 )
-            ) { App(controller) }
+            ) {
+                App(controller)
+                CrashDialog()
+            }
         }
     }
 
@@ -84,5 +92,28 @@ private fun App(controller: MediaController?) {
         granted = granted,
         controller = controller,
         onRequestPermission = { launcher.launch(permissions) },
+    )
+}
+
+@Composable
+private fun CrashDialog() {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var log by remember {
+        mutableStateOf(crashFile(context).takeIf { it.exists() }?.readText())
+    }
+    val text = log ?: return
+    fun close() {
+        crashFile(context).delete()
+        log = null
+    }
+    AlertDialog(
+        onDismissRequest = ::close,
+        title = { Text("Aplikasi sempat crash") },
+        text = { Text(text.take(600)) },
+        confirmButton = {
+            TextButton(onClick = { clipboard.setText(AnnotatedString(text)); close() }) { Text("Salin log") }
+        },
+        dismissButton = { TextButton(onClick = ::close) { Text("Tutup") } },
     )
 }
