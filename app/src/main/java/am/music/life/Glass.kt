@@ -32,7 +32,11 @@ fun Modifier.glass(radius: Dp = 20.dp): Modifier {
 /** Kaca buram asli, hanya untuk panel yang mengambang. */
 fun Modifier.frosted(state: HazeState, radius: Dp = 30.dp): Modifier =
     clip(RoundedCornerShape(radius))
-        .hazeChild(state, style = HazeStyle(tint = HazeTint(Color(0x73151820)), blurRadius = 28.dp))
+        .hazeChild(state, style = HazeStyle(
+            backgroundColor = Color(0xFF0B0D12),
+            tint = HazeTint(Color(0x73151820)),
+            blurRadius = 28.dp,
+        ))
         .glass(radius)
 
 /** Latar dari cover yang dimuat sangat kecil lalu dibesarkan: tampak buram tanpa biaya blur. */
