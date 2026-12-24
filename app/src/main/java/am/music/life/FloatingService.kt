@@ -35,10 +35,11 @@ class FloatingService : Service() {
         @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else WindowManager.LayoutParams.TYPE_PHONE
+        Store.init(this)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.TOP or Gravity.START; x = 40; y = 200 }
+        ).apply { gravity = Gravity.TOP or Gravity.START; x = 40; y = 200; alpha = Store.floatingOpacity }
 
         val density = resources.displayMetrics.density
         val title = TextView(this).apply {
@@ -63,9 +64,9 @@ class FloatingService : Service() {
                 setStroke(2, 0x66FFFFFF)
             }
             addView(title)
-            addView(button(android.R.drawable.ic_media_previous) { player.seekToPrevious() })
+            if (Store.floatingSkip) addView(button(android.R.drawable.ic_media_previous) { player.seekToPrevious() })
             addView(toggle)
-            addView(button(android.R.drawable.ic_media_next) { player.seekToNext() })
+            if (Store.floatingSkip) addView(button(android.R.drawable.ic_media_next) { player.seekToNext() })
             addView(button(android.R.drawable.ic_menu_close_clear_cancel) { stopSelf() })
         }
         var startX = 0

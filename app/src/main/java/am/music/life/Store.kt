@@ -19,6 +19,10 @@ object Store {
     var vinylSpeed by mutableFloatStateOf(33f); private set
     var floating by mutableStateOf(false); private set
     var fadeSeconds by mutableIntStateOf(0); private set
+    var normalize by mutableStateOf(false); private set
+    var floatingOpacity by mutableFloatStateOf(0.9f); private set
+    var floatingSkip by mutableStateOf(true); private set
+    var widgetStyle by mutableStateOf("glass"); private set
     var playlists by mutableStateOf<Map<String, List<String>>>(emptyMap()); private set
     /** Naik setiap tag diubah, supaya daftar lagu dimuat ulang. */
     var libraryVersion by mutableIntStateOf(0); private set
@@ -34,6 +38,10 @@ object Store {
         vinylSpeed = prefs.getFloat("vinyl", 33f)
         floating = prefs.getBoolean("floating", false)
         fadeSeconds = prefs.getInt("fade", 0)
+        normalize = prefs.getBoolean("normalize", false)
+        floatingOpacity = prefs.getFloat("floatingOpacity", 0.9f)
+        floatingSkip = prefs.getBoolean("floatingSkip", true)
+        widgetStyle = prefs.getString("widgetStyle", "glass")!!
         val json = JSONObject(prefs.getString("playlists", "{}")!!)
         playlists = json.keys().asSequence().associateWith { name ->
             val ids = json.getJSONArray(name)
@@ -51,6 +59,11 @@ object Store {
     fun chooseVinyl(value: Float) { vinylSpeed = value; save { putFloat("vinyl", value) } }
     fun chooseFloating(value: Boolean) { floating = value; save { putBoolean("floating", value) } }
     fun chooseFade(value: Int) { fadeSeconds = value; save { putInt("fade", value) } }
+
+    fun chooseNormalize(value: Boolean) { normalize = value; save { putBoolean("normalize", value) } }
+    fun chooseFloatingOpacity(value: Float) { floatingOpacity = value; save { putFloat("floatingOpacity", value) } }
+    fun chooseFloatingSkip(value: Boolean) { floatingSkip = value; save { putBoolean("floatingSkip", value) } }
+    fun chooseWidgetStyle(value: String) { widgetStyle = value; save { putString("widgetStyle", value) } }
 
     private fun writePlaylists(value: Map<String, List<String>>) {
         playlists = value

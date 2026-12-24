@@ -19,14 +19,16 @@ Semua dipertahankan. Dicentang jika sudah ditulis (belum tentu sudah diuji di HP
 - [x] Widget home screen (satu ukuran)
 - [x] Streaming: Audius dan radio
 - [x] Pengaturan: aksen, tema, latar, ukuran lirik, vinyl, fade, cache, pindai ulang
+- [x] Terjemahan lirik ke Indonesia (layanan gratis, ada kuota harian)
+- [x] Visualizer mengikuti suara asli, normalisasi volume
+- [x] Unduh offline (lagu Audius yang diizinkan artisnya)
+- [x] Opsi tampilan floating player dan widget
 
 ## Belum
-- [ ] Terjemahan lirik
 - [ ] Pilihan bahasa aplikasi
-- [ ] Crossfade tumpang-tindih (sekarang fade), normalisasi volume, profil kualitas audio
-- [ ] Refraksi kaca, visualizer yang membaca suara asli
-- [ ] Kustomisasi floating player dan widget
-- [ ] Unduh offline untuk streaming
+- [ ] Crossfade tumpang-tindih (sekarang fade)
+- [ ] Profil kualitas audio
+- [ ] Refraksi kaca
 
 ## Tidak dibuat ulang
 - Ambil audio dari YouTube Music dan layanan sejenis (melanggar ketentuan layanan dan hak cipta)

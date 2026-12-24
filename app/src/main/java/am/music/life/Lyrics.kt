@@ -23,6 +23,7 @@ import androidx.media3.session.MediaController
 import java.io.File
 import kotlinx.coroutines.delay
 import org.json.JSONArray
+import org.json.JSONObject
 
 private data class Line(val time: Long, val text: String)
 
@@ -71,6 +72,8 @@ fun LyricsScreen(item: MediaItem, controller: MediaController, onClose: () -> Un
     var raw by remember(item.mediaId) { mutableStateOf(file.takeIf { it.exists() }?.readText()) }
     var status by remember(item.mediaId) { mutableStateOf("Mencari lirik…") }
     var romanize by remember { mutableStateOf(false) }
+    var translate by remember(item.mediaId) { mutableStateOf(false) }
+    val translated = remember(item.mediaId) { mutableStateMapOf<String, String>() }
     var offset by remember(item.mediaId) { mutableLongStateOf(0L) }
 
     LaunchedEffect(item.mediaId) {
@@ -82,6 +85,20 @@ fun LyricsScreen(item: MediaItem, controller: MediaController, onClose: () -> Un
     }
 
     val lines = remember(raw) { parse(raw.orEmpty()) }
+    LaunchedEffect(translate, lines) {
+        if (!translate) return@LaunchedEffect
+        for (text in lines.map { it.text }.filter { it.isNotBlank() }.distinct()) {
+            if (text in translated) continue
+            val result = runCatching {
+                val json = JSONObject(
+                    httpGet("https://api.mymemory.translated.net/get?langpair=Autodetect%7Cid&q=${encode(text.take(450))}")
+                )
+                check(json.getInt("responseStatus") == 200) { "kuota habis" }
+                json.getJSONObject("responseData").getString("translatedText")
+            }
+            translated[text] = result.getOrNull() ?: break
+        }
+    }
     var active by remember { mutableIntStateOf(-1) }
     LaunchedEffect(lines, offset) {
         while (true) {
@@ -102,6 +119,7 @@ fun LyricsScreen(item: MediaItem, controller: MediaController, onClose: () -> Un
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(romanize, { romanize = !romanize }, { Text("Latin") })
+                FilterChip(translate, { translate = !translate }, { Text("Terjemah") })
                 AssistChip({ offset -= 500 }, { Text("-0,5 d") })
                 AssistChip({ offset += 500 }, { Text("+0,5 d") })
                 AssistChip({ file.delete(); raw = null; status = "Lirik dihapus. Buka lagi untuk mengunduh ulang." }, { Text("Hapus") })
@@ -112,8 +130,9 @@ fun LyricsScreen(item: MediaItem, controller: MediaController, onClose: () -> Un
                 LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(vertical = 24.dp)) {
                     itemsIndexed(lines) { index, line ->
                         val shown = remember(line, romanize) { if (romanize) latin(line.text) else line.text }
+                        val meaning = if (translate) translated[line.text] else null
                         Text(
-                            shown.ifEmpty { "♪" },
+                            shown.ifEmpty { "♪" } + if (meaning != null) "\n$meaning" else "",
                             Modifier.fillMaxWidth()
                                 .clickable(enabled = line.time >= 0) { controller.seekTo(line.time - offset) }
                                 .padding(vertical = 8.dp),

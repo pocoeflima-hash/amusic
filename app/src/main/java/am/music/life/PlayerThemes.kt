@@ -124,9 +124,9 @@ fun ThemeArt(theme: PlayerTheme, art: Any?, title: String, playing: Boolean, mod
     }
 }
 
-/** Gerak hiasan mengikuti status putar, bukan analisis suara asli. */
+/** Memakai spektrum asli bila ada, selain itu gerak hiasan. */
 private fun level(i: Int, t: Float): Float =
-    (0.15f + 0.85f * abs(sin(t * (2.1f + (i % 5) * 0.63f) + i * 1.7f) * cos(t * 1.3f + i * 0.4f))).coerceIn(0f, 1f)
+    Spectrum.level(i) ?: (0.15f + 0.85f * abs(sin(t * (2.1f + (i % 5) * 0.63f) + i * 1.7f) * cos(t * 1.3f + i * 0.4f))).coerceIn(0f, 1f)
 
 @Composable
 fun BeatVisualizer(style: VisualizerStyle, playing: Boolean, color: Color, modifier: Modifier = Modifier) {

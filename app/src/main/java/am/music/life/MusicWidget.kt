@@ -32,9 +32,18 @@ class MusicWidget : AppWidgetProvider() {
 
     companion object {
         fun refresh(context: Context) {
+            Store.init(context)
             val player = Audio.player
             val metadata = player?.currentMediaItem?.mediaMetadata
             val views = RemoteViews(context.packageName, R.layout.widget_player).apply {
+                setInt(
+                    R.id.root, "setBackgroundResource",
+                    when (Store.widgetStyle) {
+                        "black" -> R.drawable.widget_black
+                        "red" -> R.drawable.widget_red
+                        else -> R.drawable.widget_bg
+                    },
+                )
                 setTextViewText(R.id.title, metadata?.title ?: "aMusic")
                 setTextViewText(R.id.artist, metadata?.artist ?: "Ketuk untuk membuka")
                 setImageViewResource(

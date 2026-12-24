@@ -84,6 +84,19 @@ fun SettingsScreen(onClose: () -> Unit) {
         Section("Transisi halus (fade antar lagu)") {
             Choices(listOf("Mati" to 0, "2 detik" to 2, "4 detik" to 4, "8 detik" to 8), Store.fadeSeconds, Store::chooseFade)
         }
+        Section("Normalisasi volume") {
+            Choices(listOf("Mati" to false, "Aktif" to true), Store.normalize, Store::chooseNormalize)
+        }
+        Section("Tampilan floating player") {
+            Choices(listOf("Pekat" to 1f, "Standar" to 0.9f, "Tembus" to 0.6f), Store.floatingOpacity, Store::chooseFloatingOpacity)
+            Choices(listOf("Dengan tombol lompat" to true, "Ringkas" to false), Store.floatingSkip, Store::chooseFloatingSkip)
+        }
+        Section("Gaya widget") {
+            Choices(listOf("Kaca" to "glass", "Hitam" to "black", "Merah" to "red"), Store.widgetStyle) {
+                Store.chooseWidgetStyle(it)
+                MusicWidget.refresh(context)
+            }
+        }
         Section("Floating mini player") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Muncul saat aplikasi diminimalkan", Modifier.weight(1f))
