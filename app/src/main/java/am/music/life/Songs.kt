@@ -43,7 +43,7 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
                     Song(
                         id = id,
                         title = c.getString(1) ?: "Tanpa judul",
-                        artist = c.getString(2) ?: "Tidak diketahui",
+                        artist = c.getString(2)?.takeIf { it != MediaStore.UNKNOWN_STRING } ?: "Tidak diketahui",
                         uri = ContentUris.withAppendedId(audio, id),
                         art = ContentUris.withAppendedId(albumArt, c.getLong(3)),
                         album = c.getString(4) ?: "Tidak diketahui",

@@ -29,6 +29,13 @@ import coil.request.ImageRequest
 import kotlinx.coroutines.delay
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -200,20 +207,9 @@ fun LibraryScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             current?.let { item -> MiniPlayer(item, playing, controller, haze) { showPlayer = true } }
-            Row(Modifier.fillMaxWidth().frosted(haze).padding(6.dp)) {
-                Tab.entries.forEach { t ->
-                    val tint = if (t == tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    Column(
-                        Modifier.weight(1f)
-                            .then(if (t == tab) Modifier.glass(24.dp) else Modifier.clip(RoundedCornerShape(24.dp)))
-                            .clickable { if (tab == t) { category = null; group = null }; tab = t }
-                            .padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Icon(t.icon, null, tint = tint)
-                        Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+            NavBar(tab, haze) { selected ->
+                if (tab == selected) { category = null; group = null }
+                tab = selected
             }
         }
 
@@ -226,6 +222,59 @@ fun LibraryScreen(
             if (item != null && controller != null) {
                 NowPlaying(item, playing, controller, item.mediaId in favorites, { toggleFavorite(item.mediaId) }) {
                     showPlayer = false
+                }
+            }
+        }
+    }
+}
+
+/** Ketuk untuk memilih, atau tahan dan geser gelembung kacanya ke tab lain. */
+@Composable
+private fun NavBar(tab: Tab, haze: HazeState, onSelect: (Tab) -> Unit) {
+    val select by rememberUpdatedState(onSelect)
+    val selected by rememberUpdatedState(tab)
+    BoxWithConstraints(Modifier.fillMaxWidth().frosted(haze).padding(6.dp)) {
+        val count = Tab.entries.size
+        val cell = constraints.maxWidth / count.toFloat()
+        var drag by remember { mutableStateOf<Float?>(null) }
+        val position by animateFloatAsState(
+            targetValue = drag ?: (tab.ordinal * cell),
+            animationSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow),
+            label = "tab",
+        )
+        val cellWidth = maxWidth / count
+        Box(
+            Modifier.offset { IntOffset(position.roundToInt(), 0) }
+                .width(cellWidth).height(56.dp).glass(24.dp)
+        )
+        val hovered = drag?.let { (it / cell).roundToInt().coerceIn(0, count - 1) } ?: tab.ordinal
+        Row(
+            Modifier.fillMaxWidth().pointerInput(cell) {
+                detectHorizontalDragGestures(
+                    onDragStart = { drag = selected.ordinal * cell },
+                    onDragEnd = {
+                        drag?.let {
+                            val target = Tab.entries[(it / cell).roundToInt().coerceIn(0, count - 1)]
+                            if (target != selected) select(target)
+                        }
+                        drag = null
+                    },
+                    onDragCancel = { drag = null },
+                ) { change, amount ->
+                    change.consume()
+                    drag = ((drag ?: 0f) + amount).coerceIn(0f, cell * (count - 1))
+                }
+            }
+        ) {
+            Tab.entries.forEach { t ->
+                val tint = if (t.ordinal == hovered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                Column(
+                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(24.dp)).clickable { select(t) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(t.icon, null, tint = tint)
+                    Text(t.label, color = tint, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
