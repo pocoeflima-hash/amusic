@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -62,8 +63,6 @@ private fun Xperia(track: Track, playing: Boolean, modifier: Modifier) {
             Art(track, Modifier.size(min(maxWidth, maxHeight)).clip(RoundedCornerShape(4.dp)))
         }
         Row(Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Small("High-Res", Color(0xFFD6B66A))
-            Spacer(Modifier.width(12.dp))
             Canvas(Modifier.weight(1f).height(16.dp)) {
                 val n = 36
                 val w = size.width / n
@@ -139,9 +138,7 @@ private fun Nothing(track: Track, playing: Boolean, position: Long, duration: Lo
             Box(
                 Modifier.size(min(maxWidth, maxHeight)).clip(CircleShape)
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(Color.Gray, blendMode = BlendMode.Saturation)
+                    .drawWithCache {
                         val cell = size.width / 52f
                         val mask = Path()
                         mask.fillType = PathFillType.EvenOdd
@@ -151,7 +148,11 @@ private fun Nothing(track: Track, playing: Boolean, position: Long, duration: Lo
                             val cy = (y + 0.5f) * cell
                             mask.addOval(Rect(cx - cell * 0.44f, cy - cell * 0.44f, cx + cell * 0.44f, cy + cell * 0.44f))
                         }
-                        drawPath(mask, Color(0xFF0B0B0B))
+                        onDrawWithContent {
+                            drawContent()
+                            drawRect(Color.Gray, blendMode = BlendMode.Saturation)
+                            drawPath(mask, Color(0xFF0B0B0B))
+                        }
                     }
             ) { Art(track, Modifier.fillMaxSize()) }
         }
