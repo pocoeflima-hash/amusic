@@ -29,7 +29,7 @@ internal class Actions(
     val seek: (Long) -> Unit, val mode: () -> Unit, val queue: () -> Unit
 )
 
-private fun modeGlyph(m: PlaybackMode) = when (m.ordinal) {
+internal fun modeGlyph(m: PlaybackMode) = when (m.ordinal) {
     1 -> Glyph.REPEAT
     2 -> Glyph.REPEAT_ONE
     3 -> Glyph.SHUFFLE
@@ -52,7 +52,7 @@ internal fun ControlsFor(style: Int, playing: Boolean, position: Long, duration:
 }
 
 @Composable
-private fun XperiaControls(playing: Boolean, position: Long, duration: Long, mode: PlaybackMode, accent: Color, a: Actions) {
+internal fun XperiaControls(playing: Boolean, position: Long, duration: Long, mode: PlaybackMode, accent: Color, a: Actions) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Small(clock(position), Color(0xFFE0E0E0))
         Scrubber(position, duration, a.seek, Modifier.weight(1f).padding(horizontal = 14.dp).height(40.dp)) { f, held ->

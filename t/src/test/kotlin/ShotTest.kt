@@ -20,7 +20,7 @@ enum class P { APPLE, XPERIA, IOS, COLOROS, NOTHING }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w380dp-h620dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h760dp-xhdpi")
 class ShotTest {
     @get:org.junit.Rule val rule = androidx.compose.ui.test.junit4.createComposeRule()
 
@@ -37,7 +37,18 @@ class ShotTest {
         rule.mainClock.advanceTimeBy(1700)
         rule.onRoot().captureRoboImage("shot_${p.ordinal}.png")
     }
-    @Test fun xperia() = shot(P.XPERIA)
+    private fun full(half: Boolean) {
+        androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSharedPreferences("brand", 0).edit().putBoolean("half_disc", half).commit()
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            com.example.brand.XperiaScreen(Track(), true, 83000L, 225000L, PlaybackMode.SHUFFLE, P.XPERIA, true, {}, {}, {}, {}, {}, {}, {}, {})
+        }
+        rule.mainClock.advanceTimeBy(1700)
+        rule.onRoot().captureRoboImage(if (half) "shot_6.png" else "shot_5.png")
+    }
+    @Test fun xperiaPenuh() = full(false)
+    @Test fun xperiaSetengah() = full(true)
     @Test fun ios() = shot(P.IOS)
     @Test fun coloros() = shot(P.COLOROS)
     @Test fun nothing() = shot(P.NOTHING)

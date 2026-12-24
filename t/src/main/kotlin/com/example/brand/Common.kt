@@ -35,7 +35,7 @@ internal fun clock(ms: Long): String {
     return "" + m + ":" + (if (r < 10) "0" else "") + r
 }
 
-internal enum class Glyph { PLAY, PAUSE, PREV, NEXT, SHUFFLE, REPEAT, REPEAT_ONE, ORDER, QUEUE, SKIP_PREV, SKIP_NEXT }
+internal enum class Glyph { PLAY, PAUSE, PREV, NEXT, SHUFFLE, REPEAT, REPEAT_ONE, ORDER, QUEUE, SKIP_PREV, SKIP_NEXT, DOWN, HEART, HEART_FULL, LYRICS, TIMER, EDIT, EQ, PALETTE }
 
 /** Ikon digambar sendiri pada kisi 24x24. */
 internal fun DrawScope.glyph(g: Glyph, c: Color) {
@@ -69,6 +69,23 @@ internal fun DrawScope.glyph(g: Glyph, c: Color) {
         Glyph.ORDER -> { line(4f, 12f, 19f, 12f); line(15f, 8f, 19f, 12f); line(19f, 12f, 15f, 16f) }
         Glyph.SKIP_NEXT -> { tri(5f, 5f, 16f, 12f, 5f, 19f); bar(17f, 4.5f, 2.6f, 15f) }
         Glyph.SKIP_PREV -> { tri(19f, 5f, 8f, 12f, 19f, 19f); bar(4.4f, 4.5f, 2.6f, 15f) }
+        Glyph.DOWN -> { line(5f, 9f, 12f, 16f); line(12f, 16f, 19f, 9f) }
+        Glyph.HEART, Glyph.HEART_FULL -> {
+            val p = Path()
+            p.moveTo(12f * u, 20.5f * u)
+            p.cubicTo(-1f * u, 12f * u, 4f * u, 0.5f * u, 12f * u, 7f * u)
+            p.cubicTo(20f * u, 0.5f * u, 25f * u, 12f * u, 12f * u, 20.5f * u)
+            p.close()
+            if (g == Glyph.HEART_FULL) drawPath(p, c) else drawPath(p, c, style = Stroke(2f * u, join = StrokeJoin.Round))
+        }
+        Glyph.LYRICS -> { line(4f, 6f, 14f, 6f); line(4f, 11f, 12f, 11f); line(4f, 16f, 9f, 16f); line(19f, 6f, 19f, 17f); drawCircle(c, 3f * u, Offset(16.5f * u, 17.5f * u)) }
+        Glyph.TIMER -> { drawCircle(c, 8f * u, Offset(12f * u, 13f * u), style = Stroke(2f * u)); line(12f, 13f, 12f, 9f); line(9.5f, 2.5f, 14.5f, 2.5f) }
+        Glyph.EDIT -> { line(5f, 19f, 8.5f, 18.5f); line(8.5f, 18.5f, 19f, 8f); line(19f, 8f, 16f, 5f); line(16f, 5f, 5.5f, 15.5f); line(5.5f, 15.5f, 5f, 19f) }
+        Glyph.EQ -> { line(5f, 10f, 5f, 14f); line(8.5f, 7f, 8.5f, 17f); line(12f, 4f, 12f, 20f); line(15.5f, 7f, 15.5f, 17f); line(19f, 10f, 19f, 14f) }
+        Glyph.PALETTE -> {
+            drawCircle(c, 9f * u, Offset(12f * u, 12f * u), style = Stroke(2f * u))
+            for ((x, y) in listOf(8f to 10f, 12f to 7.5f, 16f to 10f, 9f to 15f)) drawCircle(c, 1.5f * u, Offset(x * u, y * u))
+        }
         Glyph.QUEUE -> {
             line(4f, 6f, 17f, 6f); line(4f, 11f, 17f, 11f); line(4f, 16f, 11f, 16f)
             tri(15f, 14f, 21f, 17.5f, 15f, 21f)
