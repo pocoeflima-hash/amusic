@@ -309,7 +309,7 @@ private fun Center(content: @Composable () -> Unit) =
 
 /** Cover selalu dimuat sesuai ukuran tampilnya, supaya scroll ringan. */
 @Composable
-private fun Cover(data: Any?, size: Dp, modifier: Modifier = Modifier) {
+fun Cover(data: Any?, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { size.roundToPx() }
     val request = remember(data, px) { ImageRequest.Builder(context).data(data).size(px).build() }
@@ -400,10 +400,29 @@ private fun NowPlaying(
     var repeat by remember { mutableIntStateOf(controller.repeatMode) }
     var showEqualizer by remember { mutableStateOf(false) }
     var showTimer by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("amusic", Context.MODE_PRIVATE) }
+    var theme by remember {
+        mutableStateOf(PlayerTheme.entries.firstOrNull { it.name == prefs.getString("theme", null) } ?: PlayerTheme.Glass)
+    }
+    var visualizer by remember {
+        mutableStateOf(VisualizerStyle.entries.firstOrNull { it.name == prefs.getString("visualizer", null) } ?: VisualizerStyle.Bars)
+    }
+    var showThemes by remember { mutableStateOf(false) }
+    var showVisualizers by remember { mutableStateOf(false) }
+    if (showThemes) PickerSheet("Tema pemutar", PlayerTheme.entries, theme, PlayerTheme::label, {
+        theme = it
+        prefs.edit().putString("theme", it.name).apply()
+    }) { showThemes = false }
+    if (showVisualizers) PickerSheet("Animasi visualizer", VisualizerStyle.entries, visualizer, VisualizerStyle::label, {
+        visualizer = it
+        prefs.edit().putString("visualizer", it.name).apply()
+    }) { showVisualizers = false }
     if (showEqualizer) EqualizerSheet { showEqualizer = false }
     if (showTimer) SleepTimerSheet { showTimer = false }
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = theme.accent
     val normal = MaterialTheme.colorScheme.onSurface
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = theme.accent)) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Backdrop(item.mediaMetadata.artworkUri)
         Column(
@@ -413,15 +432,19 @@ private fun NowPlaying(
             Row(Modifier.fillMaxWidth().glass(30.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(Icons.Rounded.KeyboardArrowDown, "Tutup") }
                 Text(
-                    "SEDANG MEMUTAR", Modifier.weight(1f), color = accent,
+                    "DIPUTAR", Modifier.weight(1f), color = accent, maxLines = 1,
                     style = MaterialTheme.typography.labelMedium,
                 )
+                IconButton(onClick = { showThemes = true }) { Icon(Icons.Rounded.Palette, "Tema pemutar") }
+                IconButton(onClick = { showVisualizers = true }) { Icon(Icons.Rounded.GraphicEq, "Visualizer") }
                 IconButton(onClick = { showEqualizer = true }) { Icon(Icons.Rounded.Equalizer, "Equalizer") }
                 IconButton(onClick = { showTimer = true }) { Icon(Icons.Rounded.Bedtime, "Timer tidur") }
             }
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Cover(item.mediaMetadata.artworkUri, minOf(maxWidth, maxHeight, 340.dp) - 16.dp)
-            }
+            ThemeArt(
+                theme, item.mediaMetadata.artworkUri, item.mediaMetadata.title?.toString().orEmpty(), playing,
+                Modifier.weight(1f).fillMaxWidth(),
+            )
+            BeatVisualizer(visualizer, playing, accent, Modifier.fillMaxWidth().height(64.dp).padding(bottom = 8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -457,6 +480,7 @@ private fun NowPlaying(
                 }
             }
         }
+    }
     }
 }
 

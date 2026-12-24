@@ -16,8 +16,8 @@ Semua dipertahankan. Dicentang jika sudah ditulis (belum tentu sudah diuji di HP
 ## Belum
 - [ ] Pustaka: hirarki folder, playlist
 - [ ] Edit tag lagu
-- [ ] 5 tema pemutar (Apple Music Glass, Vinyl, Cyberpunk, Cupertino, Kaset)
-- [ ] Animasi beat visualizer
+- [x] 5 tema pemutar
+- [x] 6 animasi visualizer (hiasan, belum membaca suara asli)
 - [ ] Crossfade, gapless, normalisasi, profil kualitas audio
 - [ ] Lirik: unduh, sinkron, terjemahan/Latin
 - [ ] Floating mini player
