@@ -4,9 +4,9 @@ Daemon will be stopped at the end of the build
 > Task :t:preReleaseBuild UP-TO-DATE
 > Task :t:mergeReleaseJniLibFolders
 > Task :t:mergeReleaseNativeLibs
-> Task :t:checkReleaseDuplicateClasses
 > Task :t:buildKotlinToolingMetadata
 > Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :t:checkReleaseDuplicateClasses
 
 > Task :t:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
@@ -24,10 +24,12 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:parseReleaseLocalResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
-> Task :t:desugarReleaseFileDependencies
 > Task :t:javaPreCompileRelease
-> Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseManifestForPackage
+> Task :t:desugarReleaseFileDependencies
+> Task :t:mergeReleaseStartupProfile
+> Task :t:processReleaseResources
+> Task :t:mergeExtDexRelease
 > Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
@@ -35,28 +37,26 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
-> Task :t:processReleaseResources
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
+> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
-> Task :t:optimizeReleaseResources
 > Task :t:generateDebugResValues
 > Task :t:checkDebugAarMetadata
 > Task :t:mapDebugSourceSetPaths
 > Task :t:generateDebugResources
-> Task :t:mergeExtDexRelease
 > Task :t:packageDebugResources
 > Task :t:parseDebugLocalResources
 > Task :t:createDebugCompatibleScreenManifests
 > Task :t:extractDeepLinksDebug
+> Task :t:mergeDebugResources
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
-> Task :t:mergeDebugResources
+> Task :t:javaPreCompileDebug
 > Task :t:processDebugManifestForPackage
 > Task :t:preDebugUnitTestBuild UP-TO-DATE
-> Task :t:javaPreCompileDebug
 > Task :t:javaPreCompileDebugUnitTest
 > Task :t:mergeDebugShaders
 > Task :t:compileDebugShaders NO-SOURCE
@@ -81,44 +81,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:compileDebugUnitTestKotlin
 > Task :t:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :t:processDebugUnitTestJavaRes
-
 > Task :t:testDebugUnitTest
-
-ShotTest > xperia FAILED
-    java.lang.AssertionError at MavenArtifactFetcher.java:129
-        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596
-            Caused by: java.io.IOException at HttpURLConnection.java:2059
-
-ShotTest > ios FAILED
-    java.lang.AssertionError at MavenArtifactFetcher.java:129
-        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596
-            Caused by: java.io.IOException at HttpURLConnection.java:2059
-
-ShotTest > coloros FAILED
-    java.lang.AssertionError at MavenArtifactFetcher.java:129
-        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596
-            Caused by: java.io.IOException at HttpURLConnection.java:2059
-
-ShotTest > nothing FAILED
-    java.lang.AssertionError at MavenArtifactFetcher.java:129
-        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596
-            Caused by: java.io.IOException at HttpURLConnection.java:2059
-
-4 tests completed, 4 failed
-
-> Task :t:testDebugUnitTest FAILED
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798116243419.json
+> Task :t:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798118242643.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':t:testDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/amusic/amusic/t/build/reports/tests/testDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 1m 14s
+BUILD SUCCESSFUL in 1m 49s
 70 actionable tasks: 70 executed
