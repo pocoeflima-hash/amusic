@@ -4,31 +4,30 @@ Daemon will be stopped at the end of the build
 > Task :t:preReleaseBuild UP-TO-DATE
 > Task :t:mergeReleaseJniLibFolders
 > Task :t:mergeReleaseNativeLibs
-> Task :t:buildKotlinToolingMetadata
-> Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :t:checkReleaseDuplicateClasses
 
 > Task :t:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :t:checkReleaseAarMetadata
-> Task :t:generateReleaseResValues
+> Task :t:buildKotlinToolingMetadata
+> Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :t:extractReleaseNativeSymbolTables
-> Task :t:mapReleaseSourceSetPaths
 > Task :t:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :t:generateReleaseResValues
+> Task :t:checkReleaseAarMetadata
+> Task :t:mapReleaseSourceSetPaths
 > Task :t:generateReleaseResources
 > Task :t:packageReleaseResources
-> Task :t:mergeReleaseResources
 > Task :t:createReleaseCompatibleScreenManifests
 > Task :t:extractDeepLinksRelease
 > Task :t:parseReleaseLocalResources
+> Task :t:mergeReleaseResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
 > Task :t:javaPreCompileRelease
-> Task :t:processReleaseManifestForPackage
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
-> Task :t:processReleaseResources
+> Task :t:processReleaseManifestForPackage
 > Task :t:mergeExtDexRelease
 > Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
@@ -38,20 +37,20 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
 > Task :t:collectReleaseDependencies
+> Task :t:processReleaseResources
 > Task :t:sdkReleaseDependencyData
-> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
+> Task :t:optimizeReleaseResources
 > Task :t:generateDebugResValues
 > Task :t:checkDebugAarMetadata
 > Task :t:mapDebugSourceSetPaths
 > Task :t:generateDebugResources
 > Task :t:packageDebugResources
-> Task :t:parseDebugLocalResources
 > Task :t:createDebugCompatibleScreenManifests
 > Task :t:extractDeepLinksDebug
-> Task :t:mergeDebugResources
+> Task :t:parseDebugLocalResources
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
 > Task :t:javaPreCompileDebug
@@ -62,20 +61,21 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:compileDebugShaders NO-SOURCE
 > Task :t:generateDebugAssets UP-TO-DATE
 > Task :t:mergeDebugAssets
+> Task :t:mergeDebugResources
 > Task :t:processDebugResources
 > Task :t:packageDebugUnitTestForUnitTest
 > Task :t:generateDebugUnitTestConfig
-> Task :t:compileDebugKotlin
 > Task :t:compileReleaseKotlin
-> Task :t:compileDebugJavaWithJavac
+> Task :t:compileDebugKotlin
 > Task :t:compileReleaseJavaWithJavac
 > Task :t:dexBuilderRelease
 > Task :t:mergeReleaseGlobalSynthetics
 > Task :t:processReleaseJavaRes
+> Task :t:mergeReleaseJavaResource
+> Task :t:compileDebugJavaWithJavac
 > Task :t:bundleDebugClassesToRuntimeJar
 > Task :t:bundleDebugClassesToCompileJar
 > Task :t:processDebugJavaRes
-> Task :t:mergeReleaseJavaResource
 > Task :t:mergeDexRelease
 > Task :t:compileReleaseArtProfile
 > Task :t:compileDebugUnitTestKotlin
@@ -85,7 +85,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798118242643.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798135700970.json
 
-BUILD SUCCESSFUL in 1m 49s
+BUILD SUCCESSFUL in 1m 59s
 70 actionable tasks: 70 executed
