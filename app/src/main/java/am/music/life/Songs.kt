@@ -16,6 +16,7 @@ data class Song(
     val id: Long, val title: String, val artist: String, val uri: Uri, val art: Uri,
     val album: String, val folder: String,
     val albumArtist: String, val genre: String, val year: String, val composer: String,
+    val path: String,
 )
 
 suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
@@ -50,6 +51,7 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
                         folder = c.getString(5)?.substringBeforeLast('/')?.substringAfterLast('/') ?: "Lainnya",
                         year = c.getInt(6).takeIf { it > 0 }?.toString() ?: "Tidak diketahui",
                         composer = c.getString(7) ?: "Tidak diketahui",
+                        path = c.getString(5)?.substringBeforeLast('/')?.removePrefix("/storage/emulated/0/") ?: "",
                         albumArtist = (if (modern) c.getString(8) else null) ?: c.getString(2) ?: "Tidak diketahui",
                         genre = (if (modern) c.getString(9) else null) ?: "Tidak diketahui",
                     )

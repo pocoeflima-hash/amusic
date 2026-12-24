@@ -12,15 +12,21 @@ Semua dipertahankan. Dicentang jika sudah ditulis (belum tentu sudah diuji di HP
 - [x] Equalizer, preset, bass boost
 - [x] Timer tidur
 - [x] Liquid glass (tahap pertama)
+- [x] Pustaka: playlist, hirarki folder
+- [x] Edit tag lagu (hanya di aplikasi, file tidak diubah)
+- [x] Lirik: unduh, sinkron, huruf Latin
+- [x] Floating mini player (versi sederhana)
+- [x] Widget home screen (satu ukuran)
+- [x] Streaming: Audius dan radio
+- [x] Pengaturan: aksen, tema, latar, ukuran lirik, vinyl, fade, cache, pindai ulang
 
 ## Belum
-- [ ] Pustaka: hirarki folder, playlist
-- [ ] Edit tag lagu
-- [x] 5 tema pemutar
-- [x] 6 animasi visualizer (hiasan, belum membaca suara asli)
-- [ ] Crossfade, gapless, normalisasi, profil kualitas audio
-- [ ] Lirik: unduh, sinkron, terjemahan/Latin
-- [ ] Floating mini player
-- [ ] Widget home screen
-- [ ] Streaming & Online
-- [ ] Pengaturan: bahasa, latar belakang, mode tema, warna aksen, refraksi kaca, cache, pindai ulang
+- [ ] Terjemahan lirik
+- [ ] Pilihan bahasa aplikasi
+- [ ] Crossfade tumpang-tindih (sekarang fade), normalisasi volume, profil kualitas audio
+- [ ] Refraksi kaca, visualizer yang membaca suara asli
+- [ ] Kustomisasi floating player dan widget
+- [ ] Unduh offline untuk streaming
+
+## Tidak dibuat ulang
+- Ambil audio dari YouTube Music dan layanan sejenis (melanggar ketentuan layanan dan hak cipta)

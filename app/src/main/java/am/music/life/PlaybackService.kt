@@ -2,6 +2,8 @@ package am.music.life
 
 import android.content.Context
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -12,6 +14,17 @@ import androidx.media3.session.MediaSessionService
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** Menurunkan volume di akhir lagu dan menaikkannya di awal lagu berikutnya. */
+    private fun fade(player: Player) {
+        val fadeMs = Store.fadeSeconds * 1000L
+        player.volume = if (fadeMs > 0 && player.isPlaying && player.duration > 0) {
+            val edge = minOf(player.currentPosition, player.duration - player.currentPosition)
+            (edge.toFloat() / fadeMs).coerceIn(0.05f, 1f)
+        } else 1f
+        handler.postDelayed({ fade(player) }, if (fadeMs > 0 && player.isPlaying) 100 else 1000)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -32,12 +45,18 @@ class PlaybackService : MediaSessionService() {
                 item?.let { addHistory(this@PlaybackService, it.mediaId) }
             }
         })
+        Store.init(this)
+        player.addListener(object : Player.Listener {
+            override fun onEvents(p: Player, events: Player.Events) = MusicWidget.refresh(this@PlaybackService)
+        })
+        fade(player)
         session = MediaSession.Builder(this, player).build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo) = session
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         Audio.release()
         session?.run { player.release(); release() }
         session = null

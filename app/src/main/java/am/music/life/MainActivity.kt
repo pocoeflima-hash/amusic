@@ -2,6 +2,7 @@ package am.music.life
 
 import android.Manifest
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -33,15 +34,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Store.init(this)
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = Color(0xFFFF2D55),
+                    primary = Store.accent,
                     onPrimary = Color.White,
                     onBackground = Color.White,
                     onSurface = Color.White,
-                    background = Color(0xFF0B0D12),
-                    surface = Color(0xFF0B0D12),
+                    background = Store.baseColor,
+                    surface = Store.baseColor,
                     surfaceContainer = Color(0xFF171B24),
                 )
             ) {
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        stopService(Intent(this, FloatingService::class.java))
         val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
         val f = MediaController.Builder(this, token).buildAsync()
         future = f
@@ -64,6 +67,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        if (Store.floating && !isChangingConfigurations) {
+            runCatching { startService(Intent(this, FloatingService::class.java)) }
+        }
         future?.let { MediaController.releaseFuture(it) }
         controller = null
         super.onStop()
@@ -91,8 +97,9 @@ private fun App(controller: MediaController?) {
     }
     LaunchedEffect(Unit) { if (!granted) launcher.launch(permissions) }
 
-    val songs by produceState<List<Song>?>(null, granted) {
-        if (granted) value = loadSongs(context)
+    val version = Store.libraryVersion
+    val songs by produceState<List<Song>?>(null, granted, version) {
+        if (granted) value = loadSongs(context).map(Store::applyTags)
     }
 
     LibraryScreen(

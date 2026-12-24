@@ -12,8 +12,8 @@ android {
         applicationId = "am.music.life.v2"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.4.0"
+        versionCode = 9
+        versionName = "0.5.0"
     }
     signingConfigs {
         create("test") {

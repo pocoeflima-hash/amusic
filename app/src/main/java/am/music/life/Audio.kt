@@ -13,7 +13,8 @@ object Audio {
     var equalizer: Equalizer? = null
         private set
     private var bass: BassBoost? = null
-    private var player: Player? = null
+    var player: Player? = null
+        private set
     private val handler = Handler(Looper.getMainLooper())
     private val stop = Runnable { player?.pause(); sleepAt = 0L }
     var sleepAt = 0L

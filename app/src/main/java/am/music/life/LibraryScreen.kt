@@ -62,6 +62,8 @@ private enum class Category(val label: String, val icon: ImageVector) {
     Year("Tahun", Icons.Rounded.CalendarMonth),
     Composer("Komposer", Icons.Rounded.Piano),
     History("Riwayat", Icons.Rounded.History),
+    Playlist("Playlist", Icons.Rounded.QueueMusic),
+    Tree("Hirarki Folder", Icons.Rounded.AccountTree),
 }
 
 @Composable
@@ -100,6 +102,12 @@ fun LibraryScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     val haze = remember { HazeState() }
+    var online by rememberSaveable { mutableStateOf(false) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var menuSong by remember { mutableStateOf<Song?>(null) }
+    menuSong?.let { song ->
+        SongMenu(song, group.takeIf { category == Category.Playlist }) { menuSong = null }
+    }
 
     BackHandler(tab == Tab.Library && category != null) {
         if (group != null) group = null else category = null
@@ -115,12 +123,18 @@ fun LibraryScreen(
     }
 
     @Composable
-    fun SongList(list: List<Song>, title: String) {
+    fun SongList(list: List<Song>, title: String, home: Boolean = false) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "header") { Header(title, "${list.size} lagu") }
+            item(key = "header") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Header(title, "${list.size} lagu") }
+                    if (home) IconButton(onClick = { settings = true }) { Icon(Icons.Rounded.Settings, "Pengaturan") }
+                }
+                if (home) GroupRow(Icons.Rounded.Public, "Streaming & Online") { online = true }
+            }
             itemsIndexed(list, key = { _, s -> s.id }, contentType = { _, _ -> "song" }) { index, song ->
                 val id = song.id.toString()
-                SongRow(song, current?.mediaId == id, id in favorites, { toggleFavorite(id) }) { play(list, index) }
+                SongRow(song, current?.mediaId == id, id in favorites, { toggleFavorite(id) }, { menuSong = song }) { play(list, index) }
             }
         }
     }
@@ -130,9 +144,11 @@ fun LibraryScreen(
             Backdrop(current?.mediaMetadata?.artworkUri)
             Box(Modifier.statusBarsPadding()) {
                 when {
+                    settings -> SettingsScreen { settings = false }
+                    online -> OnlineScreen(controller) { online = false }
                     !granted -> Center { Button(onClick = onRequestPermission) { Text("Izinkan akses musik") } }
                     songs == null -> Center { CircularProgressIndicator() }
-                    tab == Tab.Home -> SongList(songs, "aMusic")
+                    tab == Tab.Home -> SongList(songs, "aMusic", home = true)
                     tab == Tab.Search -> {
                         val found = remember(songs, query) {
                             songs.filter {
@@ -183,6 +199,48 @@ fun LibraryScreen(
                                 }
                                 SongList(history, selected.label)
                             }
+                            selected == Category.Playlist -> {
+                                val name = group
+                                val ids = name?.let { Store.playlists[it] }
+                                if (name == null || ids == null) {
+                                    LazyColumn(contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        item { Header("Playlist", "Buat dari menu titik tiga pada lagu") }
+                                        items(Store.playlists.keys.toList()) { n ->
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Box(Modifier.weight(1f)) { GroupRow(selected.icon, n) { group = n } }
+                                                IconButton(onClick = { Store.deletePlaylist(n) }) { Icon(Icons.Rounded.Delete, "Hapus playlist") }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    val byId = remember(songs) { songs.associateBy { it.id.toString() } }
+                                    SongList(ids.mapNotNull { byId[it] }, name)
+                                }
+                            }
+                            selected == Category.Tree -> {
+                                // group menyimpan jalur folder yang sedang dibuka
+                                val here = group.orEmpty()
+                                val prefix = if (here.isEmpty()) "" else "$here/"
+                                val children = remember(songs, here) {
+                                    songs.map { it.path }.filter { it.startsWith(prefix) && it != here }
+                                        .map { it.removePrefix(prefix).substringBefore('/') }
+                                        .filter { it.isNotEmpty() }.distinct().sorted()
+                                }
+                                val inside = remember(songs, here) { songs.filter { it.path == here } }
+                                LazyColumn(contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    item { Header(here.substringAfterLast('/').ifEmpty { "Penyimpanan" }, "${inside.size} lagu") }
+                                    if (here.isNotEmpty()) item {
+                                        GroupRow(Icons.Rounded.ArrowUpward, "Naik satu folder") { group = here.substringBeforeLast('/', "") }
+                                    }
+                                    items(children) { child -> GroupRow(Icons.Rounded.Folder, child) { group = prefix + child } }
+                                    itemsIndexed(inside) { index, song ->
+                                        val id = song.id.toString()
+                                        SongRow(song, current?.mediaId == id, id in favorites, { toggleFavorite(id) }, { menuSong = song }) {
+                                            play(inside, index)
+                                        }
+                                    }
+                                }
+                            }
                             else -> {
                                 val groups = remember(songs, selected) { songs.groupBy(keyOf).toSortedMap(String.CASE_INSENSITIVE_ORDER) }
                                 val name = group
@@ -209,6 +267,8 @@ fun LibraryScreen(
             current?.let { item -> MiniPlayer(item, playing, controller, haze) { showPlayer = true } }
             NavBar(tab, haze) { selected ->
                 if (tab == selected) { category = null; group = null }
+                online = false
+                settings = false
                 tab = selected
             }
         }
@@ -330,6 +390,7 @@ private fun SongRow(
     isCurrent: Boolean,
     favorite: Boolean,
     onFavorite: () -> Unit,
+    onMenu: () -> Unit,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -354,6 +415,7 @@ private fun SongRow(
                 tint = if (favorite) colors.primary else colors.onSurfaceVariant,
             )
         }
+        IconButton(onClick = onMenu) { Icon(Icons.Rounded.MoreVert, "Menu lagu") }
     }
 }
 
@@ -408,6 +470,7 @@ private fun NowPlaying(
     var visualizer by remember {
         mutableStateOf(VisualizerStyle.entries.firstOrNull { it.name == prefs.getString("visualizer", null) } ?: VisualizerStyle.Bars)
     }
+    var showLyrics by remember { mutableStateOf(false) }
     var showThemes by remember { mutableStateOf(false) }
     var showVisualizers by remember { mutableStateOf(false) }
     if (showThemes) PickerSheet("Tema pemutar", PlayerTheme.entries, theme, PlayerTheme::label, {
@@ -420,9 +483,9 @@ private fun NowPlaying(
     }) { showVisualizers = false }
     if (showEqualizer) EqualizerSheet { showEqualizer = false }
     if (showTimer) SleepTimerSheet { showTimer = false }
-    val accent = theme.accent
+    val accent = if (theme == PlayerTheme.Glass || theme == PlayerTheme.Vinyl) Store.accent else theme.accent
     val normal = MaterialTheme.colorScheme.onSurface
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = theme.accent)) {
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = accent)) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Backdrop(item.mediaMetadata.artworkUri)
         Column(
@@ -435,6 +498,7 @@ private fun NowPlaying(
                     "DIPUTAR", Modifier.weight(1f), color = accent, maxLines = 1,
                     style = MaterialTheme.typography.labelMedium,
                 )
+                IconButton(onClick = { showLyrics = true }) { Icon(Icons.Rounded.Lyrics, "Lirik") }
                 IconButton(onClick = { showThemes = true }) { Icon(Icons.Rounded.Palette, "Tema pemutar") }
                 IconButton(onClick = { showVisualizers = true }) { Icon(Icons.Rounded.GraphicEq, "Visualizer") }
                 IconButton(onClick = { showEqualizer = true }) { Icon(Icons.Rounded.Equalizer, "Equalizer") }
@@ -481,6 +545,7 @@ private fun NowPlaying(
             }
         }
     }
+    if (showLyrics) LyricsScreen(item, controller) { showLyrics = false }
     }
 }
 

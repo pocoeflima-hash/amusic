@@ -77,7 +77,7 @@ fun ThemeArt(theme: PlayerTheme, art: Any?, title: String, playing: Boolean, mod
                 Modifier.border(2.dp, theme.accent, CutCornerShape(24.dp)).padding(10.dp)
             ) { Cover(art, side - 20.dp, Modifier.clip(CutCornerShape(18.dp))) }
             PlayerTheme.Vinyl -> Box(
-                Modifier.size(side).graphicsLayer { rotationZ = (clock.value * 200f) % 360f },
+                Modifier.size(side).graphicsLayer { rotationZ = (clock.value * Store.vinylSpeed * 6f) % 360f },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.fillMaxSize()) {

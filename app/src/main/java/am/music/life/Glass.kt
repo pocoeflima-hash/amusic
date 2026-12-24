@@ -43,16 +43,16 @@ fun Modifier.frosted(state: HazeState, radius: Dp = 30.dp): Modifier =
 @Composable
 fun Backdrop(art: Any?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val request = remember(art) {
+    val request = remember(art, Store.background, Store.customImage) {
         ImageRequest.Builder(context)
-            .data(art ?: R.drawable.default_album_art)
+            .data(if (Store.background == "image") Store.customImage else art ?: R.drawable.default_album_art)
             .error(R.drawable.default_album_art)
-            .size(24)
+            .size(if (Store.background == "image") 1080 else 24)
             .crossfade(400)
             .build()
     }
-    Box(modifier.fillMaxSize().background(Color(0xFF0B0D12))) {
-        AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.7f)
+    Box(modifier.fillMaxSize().background(Store.baseColor)) {
+        if (Store.background != "none") AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.7f)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0xCC07080C)))))
     }
 }
