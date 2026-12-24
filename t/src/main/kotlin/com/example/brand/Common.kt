@@ -82,7 +82,7 @@ internal fun Icon(g: Glyph, color: Color, size: Dp) {
 @Composable
 internal fun Tap(label: String, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
-        modifier.size(size).clip(CircleShape).clickable(onClick = onClick).semantics { contentDescription = label },
+        Modifier.size(size).clip(CircleShape).then(modifier).clickable(onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) { content() }
 }
