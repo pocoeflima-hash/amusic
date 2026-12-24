@@ -50,6 +50,11 @@ private enum class Category(val label: String, val icon: ImageVector) {
     Album("Album", Icons.Rounded.Album),
     Artist("Artis", Icons.Rounded.Person),
     Folder("Folder", Icons.Rounded.Folder),
+    AlbumArtist("Artis Album", Icons.Rounded.Groups),
+    Genre("Aliran", Icons.Rounded.Category),
+    Year("Tahun", Icons.Rounded.CalendarMonth),
+    Composer("Komposer", Icons.Rounded.Piano),
+    History("Riwayat", Icons.Rounded.History),
 }
 
 @Composable
@@ -146,6 +151,10 @@ fun LibraryScreen(
                         val keyOf: (Song) -> String = when (selected) {
                             Category.Album -> Song::album
                             Category.Artist -> Song::artist
+                            Category.AlbumArtist -> Song::albumArtist
+                            Category.Genre -> Song::genre
+                            Category.Year -> Song::year
+                            Category.Composer -> Song::composer
                             else -> Song::folder
                         }
                         when {
@@ -160,6 +169,13 @@ fun LibraryScreen(
                             selected == Category.All -> SongList(songs, selected.label)
                             selected == Category.Favorites ->
                                 SongList(remember(songs, favorites) { songs.filter { it.id.toString() in favorites } }, selected.label)
+                            selected == Category.History -> {
+                                val history = remember(songs, current?.mediaId) {
+                                    val byId = songs.associateBy { it.id.toString() }
+                                    readHistory(context).mapNotNull { byId[it] }
+                                }
+                                SongList(history, selected.label)
+                            }
                             else -> {
                                 val groups = remember(songs, selected) { songs.groupBy(keyOf).toSortedMap(String.CASE_INSENSITIVE_ORDER) }
                                 val name = group
@@ -333,6 +349,10 @@ private fun NowPlaying(
     BackHandler(onBack = onClose)
     var shuffle by remember { mutableStateOf(controller.shuffleModeEnabled) }
     var repeat by remember { mutableIntStateOf(controller.repeatMode) }
+    var showEqualizer by remember { mutableStateOf(false) }
+    var showTimer by remember { mutableStateOf(false) }
+    if (showEqualizer) EqualizerSheet { showEqualizer = false }
+    if (showTimer) SleepTimerSheet { showTimer = false }
     val accent = MaterialTheme.colorScheme.primary
     val normal = MaterialTheme.colorScheme.onSurface
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -343,7 +363,12 @@ private fun NowPlaying(
         ) {
             Row(Modifier.fillMaxWidth().glass(30.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(Icons.Rounded.KeyboardArrowDown, "Tutup") }
-                Text("SEDANG MEMUTAR", color = accent, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    "SEDANG MEMUTAR", Modifier.weight(1f), color = accent,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                IconButton(onClick = { showEqualizer = true }) { Icon(Icons.Rounded.Equalizer, "Equalizer") }
+                IconButton(onClick = { showTimer = true }) { Icon(Icons.Rounded.Bedtime, "Timer tidur") }
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Cover(item.mediaMetadata.artworkUri, minOf(maxWidth, maxHeight, 340.dp) - 16.dp)

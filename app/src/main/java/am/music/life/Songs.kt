@@ -3,6 +3,7 @@ package am.music.life
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.runtime.Immutable
 import androidx.media3.common.MediaItem
@@ -14,11 +15,13 @@ import kotlinx.coroutines.withContext
 data class Song(
     val id: Long, val title: String, val artist: String, val uri: Uri, val art: Uri,
     val album: String, val folder: String,
+    val albumArtist: String, val genre: String, val year: String, val composer: String,
 )
 
 suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
     val audio = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     val albumArt = Uri.parse("content://media/external/audio/albumart")
+    val modern = Build.VERSION.SDK_INT >= 30
     val columns = arrayOf(
         MediaStore.Audio.Media._ID,
         MediaStore.Audio.Media.TITLE,
@@ -26,7 +29,9 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
         MediaStore.Audio.Media.ALBUM_ID,
         MediaStore.Audio.Media.ALBUM,
         @Suppress("DEPRECATION") MediaStore.Audio.Media.DATA,
-    )
+        MediaStore.Audio.Media.YEAR,
+        MediaStore.Audio.Media.COMPOSER,
+    ) + if (modern) arrayOf("album_artist", "genre") else emptyArray()
     buildList {
         context.contentResolver.query(
             audio, columns, "${MediaStore.Audio.Media.IS_MUSIC} != 0", null,
@@ -43,6 +48,10 @@ suspend fun loadSongs(context: Context): List<Song> = withContext(Dispatchers.IO
                         art = ContentUris.withAppendedId(albumArt, c.getLong(3)),
                         album = c.getString(4) ?: "Tidak diketahui",
                         folder = c.getString(5)?.substringBeforeLast('/')?.substringAfterLast('/') ?: "Lainnya",
+                        year = c.getInt(6).takeIf { it > 0 }?.toString() ?: "Tidak diketahui",
+                        composer = c.getString(7) ?: "Tidak diketahui",
+                        albumArtist = (if (modern) c.getString(8) else null) ?: c.getString(2) ?: "Tidak diketahui",
+                        genre = (if (modern) c.getString(9) else null) ?: "Tidak diketahui",
                     )
                 )
             }
