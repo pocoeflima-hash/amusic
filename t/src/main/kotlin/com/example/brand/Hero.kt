@@ -34,6 +34,15 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+/** Animasi berulang yang hanya berjalan saat lagu diputar. */
+@Composable
+private fun loop(active: Boolean, from: Float, to: Float, ms: Int, mode: RepeatMode = RepeatMode.Restart): Float {
+    if (!active) return from
+    val t = rememberInfiniteTransition(label = "loop")
+    val v by t.animateFloat(from, to, infiniteRepeatable(tween(ms, easing = LinearEasing), mode), label = "v")
+    return v
+}
+
 @Composable
 private fun Art(track: Track, modifier: Modifier) {
     TrackCoverImage(track, modifier, ContentScale.Crop, track.getTitle(), 1024)
@@ -56,8 +65,7 @@ internal fun HeroFor(style: Int, track: Track, playing: Boolean, position: Long,
 /* Gaya Sony: hitam, sampul kotak tegas, garis level tipis seperti Walkman. */
 @Composable
 private fun Xperia(track: Track, playing: Boolean, modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "x")
-    val phase by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "p")
+    val phase = loop(playing, 0f, (2 * PI).toFloat(), 1400)
     Column(modifier.clip(RoundedCornerShape(6.dp)).background(Color.Black), horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Art(track, Modifier.size(min(maxWidth, maxHeight)).clip(RoundedCornerShape(4.dp)))
@@ -95,9 +103,7 @@ private fun Ios(track: Track, playing: Boolean, modifier: Modifier) {
 /* Gaya ColorOS: kartu kaca buram, pendar kontur yang berputar. */
 @Composable
 private fun ColorOs(track: Track, playing: Boolean, accent: Color, modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "c")
-    val turn by t.animateFloat(0f, 360f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "r")
-    val angle = if (playing) turn else 0f
+    val angle = loop(playing, 0f, 360f, 7000)
     Box(
         modifier.drawWithContent {
             val r = CornerRadius(40.dp.toPx())
@@ -121,8 +127,7 @@ private fun ColorOs(track: Track, playing: Boolean, accent: Color, modifier: Mod
 /* Gaya Nothing: monokrom, sampul bundar berkisi titik, cincin progres titik, aksen merah. */
 @Composable
 private fun Nothing(track: Track, playing: Boolean, position: Long, duration: Long, modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "n")
-    val blink by t.animateFloat(1f, 0.25f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "b")
+    val blink = loop(playing, 1f, 0.25f, 800, RepeatMode.Reverse)
     val played = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     Box(modifier.clip(RoundedCornerShape(36.dp)).background(Color(0xFF0B0B0B)), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(14.dp)) {
@@ -157,7 +162,7 @@ private fun Nothing(track: Track, playing: Boolean, position: Long, duration: Lo
             ) { Art(track, Modifier.fillMaxSize()) }
         }
         Canvas(Modifier.align(Alignment.TopEnd).padding(18.dp).size(10.dp)) {
-            drawCircle(Color(0xFFD71921), alpha = if (playing) blink else 1f)
+            drawCircle(Color(0xFFD71921), alpha = blink)
         }
     }
 }

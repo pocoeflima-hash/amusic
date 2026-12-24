@@ -24,9 +24,9 @@ class ShotTest {
     private fun shot(p: P) = captureRoboImage("shot_${p.ordinal}.png") {
         val accent = Color(0xFFFF2D55).value.toLong()
         Column(Modifier.fillMaxSize().background(Color(0xFF15131A)).padding(16.dp)) {
-            Box(Modifier.fillMaxWidth().height(348.dp)) { Hero(p, Track(), true, 0f, 0f, 83000L, 225000L, null, accent, null) }
+            Box(Modifier.fillMaxWidth().height(348.dp)) { Hero(p, Track(), false, 0f, 0f, 83000L, 225000L, null, accent, null) }
             Spacer(Modifier.height(16.dp))
-            Controls(p, true, 83000L, 225000L, PlaybackMode.SHUFFLE, accent, null, {}, {}, {}, {}, {}, {})
+            Controls(p, false, 83000L, 225000L, PlaybackMode.SHUFFLE, accent, null, {}, {}, {}, {}, {}, {})
         }
     }
     @Test fun xperia() = shot(P.XPERIA)
