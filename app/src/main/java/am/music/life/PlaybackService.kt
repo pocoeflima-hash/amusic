@@ -47,7 +47,14 @@ class PlaybackService : MediaSessionService() {
         })
         Store.init(this)
         player.addListener(object : Player.Listener {
-            override fun onEvents(p: Player, events: Player.Events) = MusicWidget.refresh(this@PlaybackService)
+            override fun onEvents(p: Player, events: Player.Events) {
+                // Perubahan volume saat fade tidak perlu memperbarui widget
+                if (events.containsAny(
+                        Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED,
+                        Player.EVENT_MEDIA_METADATA_CHANGED,
+                    )
+                ) MusicWidget.refresh(this@PlaybackService)
+            }
         })
         fade(player)
         session = MediaSession.Builder(this, player).build()
