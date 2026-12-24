@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onRoot
 import com.example.brand.Controls
 import com.example.brand.Hero
 import com.example.music.model.PlaybackMode
@@ -21,13 +22,20 @@ enum class P { APPLE, XPERIA, IOS, COLOROS, NOTHING }
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w380dp-h620dp-xhdpi")
 class ShotTest {
-    private fun shot(p: P) = captureRoboImage("shot_${p.ordinal}.png") {
+    @get:org.junit.Rule val rule = androidx.compose.ui.test.junit4.createComposeRule()
+
+    private fun shot(p: P) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
         val accent = Color(0xFFFF2D55).value.toLong()
         Column(Modifier.fillMaxSize().background(Color(0xFF15131A)).padding(16.dp)) {
-            Box(Modifier.fillMaxWidth().height(348.dp)) { Hero(p, Track(), false, 0f, 0f, 83000L, 225000L, null, accent, null) }
+            Box(Modifier.fillMaxWidth().height(348.dp)) { Hero(p, Track(), true, 0f, 0f, 83000L, 225000L, null, accent, null) }
             Spacer(Modifier.height(16.dp))
-            Controls(p, false, 83000L, 225000L, PlaybackMode.SHUFFLE, accent, null, {}, {}, {}, {}, {}, {})
+            Controls(p, true, 83000L, 225000L, PlaybackMode.SHUFFLE, accent, null, {}, {}, {}, {}, {}, {})
         }
+        }
+        rule.mainClock.advanceTimeBy(1700)
+        rule.onRoot().captureRoboImage("shot_${p.ordinal}.png")
     }
     @Test fun xperia() = shot(P.XPERIA)
     @Test fun ios() = shot(P.IOS)

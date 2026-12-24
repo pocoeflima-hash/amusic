@@ -53,23 +53,38 @@ internal fun ControlsFor(style: Int, playing: Boolean, position: Long, duration:
 
 @Composable
 private fun XperiaControls(playing: Boolean, position: Long, duration: Long, mode: PlaybackMode, accent: Color, a: Actions) {
-    Scrubber(position, duration, a.seek, Modifier.fillMaxWidth().height(32.dp)) { f, held ->
-        val y = size.height / 2
-        drawLine(Color(0x55FFFFFF), Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
-        drawLine(Color.White, Offset(0f, y), Offset(size.width * f, y), 2.dp.toPx())
-        drawCircle(Color.White, (if (held) 9 else 6).dp.toPx(), Offset(size.width * f, y))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Small(clock(position), Color(0xFFE0E0E0))
+        Scrubber(position, duration, a.seek, Modifier.weight(1f).padding(horizontal = 14.dp).height(40.dp)) { f, held ->
+            val y = size.height / 2
+            val x = size.width * f
+            drawLine(Color(0xB3000000), Offset(0f, y), Offset(size.width, y), 4.dp.toPx(), StrokeCap.Round)
+            drawLine(Color(0xFF9A9A9A), Offset(0f, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round)
+            val r = (if (held) 12 else 9).dp.toPx()
+            drawCircle(Color(0xFF333333), r + 1.dp.toPx(), Offset(x, y))
+            drawCircle(Brush.sweepGradient(listOf(Color(0xFFEEEEEE), Color(0xFF808080), Color(0xFFEEEEEE), Color(0xFF808080), Color(0xFFEEEEEE)), Offset(x, y)), r, Offset(x, y))
+        }
+        Small(clock(duration), Color(0xFFE0E0E0))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Small(clock(position), Color(0xFFBDBDBD)); Small(clock(duration), Color(0xFFBDBDBD))
-    }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Tap("Mode putar", 48.dp, a.mode) { Icon(modeGlyph(mode), if (mode.ordinal == 0) Color(0xFF9E9E9E) else accent, 22.dp) }
-        Tap("Sebelumnya", 56.dp, a.prev) { Icon(Glyph.PREV, Color.White, 32.dp) }
-        Tap(playLabel(playing), 72.dp, a.toggle, Modifier.background(Color.White)) { Icon(playGlyph(playing), Color.Black, 30.dp) }
-        Tap("Berikutnya", 56.dp, a.next) { Icon(Glyph.NEXT, Color.White, 32.dp) }
-        Tap("Antrean", 48.dp, a.queue) { Icon(Glyph.QUEUE, Color(0xFF9E9E9E), 22.dp) }
+        Metal("Mode putar", 50.dp, a.mode) { Icon(modeGlyph(mode), if (mode.ordinal == 0) Color(0xFF9E9E9E) else Color.White, 22.dp) }
+        Metal("Sebelumnya", 58.dp, a.prev) { Icon(Glyph.SKIP_PREV, Color.White, 26.dp) }
+        Metal(playLabel(playing), 90.dp, a.toggle) { Icon(playGlyph(playing), Color.White, 34.dp) }
+        Metal("Berikutnya", 58.dp, a.next) { Icon(Glyph.SKIP_NEXT, Color.White, 26.dp) }
+        Metal("Antrean", 50.dp, a.queue) { Icon(Glyph.QUEUE, Color.White, 22.dp) }
     }
+}
+
+@Composable
+private fun Metal(label: String, size: Dp, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(Color(0xFF080808)).padding(4.dp).clip(CircleShape)
+            .background(Brush.sweepGradient(listOf(Color(0xFF4A4A4A), Color(0xFF1E1E1E), Color(0xFF454545), Color(0xFF1E1E1E), Color(0xFF4A4A4A))))
+            .border(1.dp, Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x08FFFFFF))), CircleShape)
+            .clickable(onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -147,7 +162,7 @@ private fun Glass(label: String, width: Dp, height: Dp, onClick: () -> Unit, tin
 private fun NothingControls(playing: Boolean, position: Long, duration: Long, mode: PlaybackMode, a: Actions) {
     val red = Color(0xFFD71921)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        DotText(clock(position), Color.White, 16.dp); DotText(clock(duration), Color(0xFF8A8A8A), 16.dp)
+        DotText(clock(position), Color.White, 16.dp); DotText(clock(duration), Color(0xFFC4C4C4), 16.dp)
     }
     Scrubber(position, duration, a.seek, Modifier.fillMaxWidth().height(32.dp)) { f, held ->
         val n = 40

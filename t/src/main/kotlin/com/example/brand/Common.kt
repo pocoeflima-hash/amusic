@@ -35,7 +35,7 @@ internal fun clock(ms: Long): String {
     return "" + m + ":" + (if (r < 10) "0" else "") + r
 }
 
-internal enum class Glyph { PLAY, PAUSE, PREV, NEXT, SHUFFLE, REPEAT, REPEAT_ONE, ORDER, QUEUE }
+internal enum class Glyph { PLAY, PAUSE, PREV, NEXT, SHUFFLE, REPEAT, REPEAT_ONE, ORDER, QUEUE, SKIP_PREV, SKIP_NEXT }
 
 /** Ikon digambar sendiri pada kisi 24x24. */
 internal fun DrawScope.glyph(g: Glyph, c: Color) {
@@ -67,6 +67,8 @@ internal fun DrawScope.glyph(g: Glyph, c: Color) {
             if (g == Glyph.REPEAT_ONE) { line(12.5f, 10f, 12.5f, 14f); line(11f, 11f, 12.5f, 10f) }
         }
         Glyph.ORDER -> { line(4f, 12f, 19f, 12f); line(15f, 8f, 19f, 12f); line(19f, 12f, 15f, 16f) }
+        Glyph.SKIP_NEXT -> { tri(5f, 5f, 16f, 12f, 5f, 19f); bar(17f, 4.5f, 2.6f, 15f) }
+        Glyph.SKIP_PREV -> { tri(19f, 5f, 8f, 12f, 19f, 19f); bar(4.4f, 4.5f, 2.6f, 15f) }
         Glyph.QUEUE -> {
             line(4f, 6f, 17f, 6f); line(4f, 11f, 17f, 11f); line(4f, 16f, 11f, 16f)
             tri(15f, 14f, 21f, 17.5f, 15f, 21f)
