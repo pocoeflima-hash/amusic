@@ -173,7 +173,7 @@ private fun Turntable(track: Track, playing: Boolean, position: Long, duration: 
                 pivot = origin + Offset(unit * 0.857f, unit * 0.17f)
                 head = origin + Offset(unit * 0.762f, unit * 0.71f)
             }
-            tonearm(pivot, head, unit, arm.value)
+            tonearm(pivot, head, unit, arm.value, half)
         }
     }
 }
@@ -216,15 +216,22 @@ private fun Vinyl(track: Track, angle: State<Float>, modifier: Modifier) {
 }
 
 /* Lengan jarum dari poros ke kepala; [rest] memutar lengan menjauhi piringan saat jeda. */
-private fun DrawScope.tonearm(pivot: Offset, head: Offset, s: Float, rest: Float) {
+private fun DrawScope.tonearm(pivot: Offset, head: Offset, s: Float, rest: Float, long: Boolean) {
     drawCircle(Color(0xFF0A0A0A), s * 0.078f, pivot)
     drawCircle(Brush.linearGradient(listOf(Color(0xFF555555), Color(0xFF1C1C1C)), pivot - Offset(s * 0.07f, s * 0.07f), pivot + Offset(s * 0.07f, s * 0.07f)), s * 0.068f, pivot)
     rotate(rest, pivot) {
         val elbow = Offset(pivot.x - (pivot.x - head.x) * 0.04f, pivot.y + (head.y - pivot.y) * 0.54f)
         val tube = Path()
         tube.moveTo(pivot.x, pivot.y)
-        tube.lineTo(elbow.x, elbow.y)
-        tube.quadraticTo(elbow.x - s * 0.007f, pivot.y + (head.y - pivot.y) * 0.74f, head.x + s * 0.022f, head.y - s * 0.035f)
+        if (long) {
+            // Lengan panjang: satu lengkungan halus sampai ke kepala jarum.
+            val dx = pivot.x - head.x
+            val dy = head.y - pivot.y
+            tube.cubicTo(pivot.x - dx * 0.05f, pivot.y + dy * 0.55f, head.x + dx * 0.32f, head.y - dy * 0.04f, head.x + s * 0.022f, head.y - s * 0.02f)
+        } else {
+            tube.lineTo(elbow.x, elbow.y)
+            tube.quadraticTo(elbow.x - s * 0.007f, pivot.y + (head.y - pivot.y) * 0.74f, head.x + s * 0.022f, head.y - s * 0.035f)
+        }
         drawPath(tube, Color(0xFF2A2A2A), style = Stroke(s * 0.022f, cap = StrokeCap.Round))
         drawPath(tube, Color(0xFFC9C9C9), style = Stroke(s * 0.013f, cap = StrokeCap.Round))
         val black = Color(0xFF111111)
