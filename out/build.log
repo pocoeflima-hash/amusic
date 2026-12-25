@@ -28,7 +28,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseManifestForPackage
-> Task :t:mergeExtDexRelease
 > Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
@@ -36,32 +35,33 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
-> Task :t:collectReleaseDependencies
 > Task :t:processReleaseResources
+> Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
 > Task :t:writeReleaseAppMetadata
+> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
-> Task :t:optimizeReleaseResources
 > Task :t:generateDebugResValues
 > Task :t:checkDebugAarMetadata
 > Task :t:mapDebugSourceSetPaths
 > Task :t:generateDebugResources
+> Task :t:mergeExtDexRelease
 > Task :t:packageDebugResources
 > Task :t:createDebugCompatibleScreenManifests
-> Task :t:extractDeepLinksDebug
 > Task :t:parseDebugLocalResources
+> Task :t:extractDeepLinksDebug
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
-> Task :t:javaPreCompileDebug
-> Task :t:processDebugManifestForPackage
+> Task :t:mergeDebugResources
 > Task :t:preDebugUnitTestBuild UP-TO-DATE
+> Task :t:javaPreCompileDebug
 > Task :t:javaPreCompileDebugUnitTest
 > Task :t:mergeDebugShaders
+> Task :t:processDebugManifestForPackage
 > Task :t:compileDebugShaders NO-SOURCE
 > Task :t:generateDebugAssets UP-TO-DATE
 > Task :t:mergeDebugAssets
-> Task :t:mergeDebugResources
 > Task :t:processDebugResources
 > Task :t:packageDebugUnitTestForUnitTest
 > Task :t:generateDebugUnitTestConfig
@@ -71,11 +71,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:dexBuilderRelease
 > Task :t:mergeReleaseGlobalSynthetics
 > Task :t:processReleaseJavaRes
-> Task :t:mergeReleaseJavaResource
 > Task :t:compileDebugJavaWithJavac
 > Task :t:bundleDebugClassesToRuntimeJar
 > Task :t:bundleDebugClassesToCompileJar
 > Task :t:processDebugJavaRes
+> Task :t:mergeReleaseJavaResource
 > Task :t:mergeDexRelease
 > Task :t:compileReleaseArtProfile
 > Task :t:compileDebugUnitTestKotlin
@@ -85,7 +85,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798135700970.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798175440822.json
 
-BUILD SUCCESSFUL in 1m 59s
+BUILD SUCCESSFUL in 1m 18s
 70 actionable tasks: 70 executed
