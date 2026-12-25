@@ -18,28 +18,28 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:mapReleaseSourceSetPaths
 > Task :t:generateReleaseResources
 > Task :t:packageReleaseResources
+> Task :t:mergeReleaseResources
 > Task :t:createReleaseCompatibleScreenManifests
 > Task :t:extractDeepLinksRelease
 > Task :t:parseReleaseLocalResources
-> Task :t:mergeReleaseResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
 > Task :t:javaPreCompileRelease
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseManifestForPackage
+> Task :t:processReleaseResources
 > Task :t:mergeExtDexRelease
-> Task :t:mergeReleaseShaders
 > Task :t:mergeReleaseArtProfile
+> Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
-> Task :t:processReleaseResources
 > Task :t:collectReleaseDependencies
-> Task :t:sdkReleaseDependencyData
 > Task :t:optimizeReleaseResources
+> Task :t:sdkReleaseDependencyData
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
@@ -51,41 +51,41 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:parseDebugLocalResources
 > Task :t:createDebugCompatibleScreenManifests
 > Task :t:extractDeepLinksDebug
+> Task :t:mergeDebugResources
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
-> Task :t:javaPreCompileDebug
 > Task :t:processDebugManifestForPackage
 > Task :t:preDebugUnitTestBuild UP-TO-DATE
+> Task :t:javaPreCompileDebug
 > Task :t:javaPreCompileDebugUnitTest
 > Task :t:mergeDebugShaders
 > Task :t:compileDebugShaders NO-SOURCE
 > Task :t:generateDebugAssets UP-TO-DATE
 > Task :t:mergeDebugAssets
-> Task :t:mergeDebugResources
 > Task :t:processDebugResources
 > Task :t:packageDebugUnitTestForUnitTest
 > Task :t:generateDebugUnitTestConfig
-> Task :t:compileReleaseKotlin
 > Task :t:compileDebugKotlin
+> Task :t:compileReleaseKotlin
+> Task :t:compileDebugJavaWithJavac
 > Task :t:compileReleaseJavaWithJavac
 > Task :t:dexBuilderRelease
 > Task :t:mergeReleaseGlobalSynthetics
 > Task :t:processReleaseJavaRes
-> Task :t:compileDebugJavaWithJavac
 > Task :t:bundleDebugClassesToRuntimeJar
 > Task :t:bundleDebugClassesToCompileJar
 > Task :t:processDebugJavaRes
 > Task :t:mergeReleaseJavaResource
 > Task :t:mergeDexRelease
 > Task :t:compileReleaseArtProfile
+> Task :t:packageRelease
+> Task :t:createReleaseApkListingFileRedirect
+> Task :t:assembleRelease
 > Task :t:compileDebugUnitTestKotlin
 > Task :t:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :t:processDebugUnitTestJavaRes
 > Task :t:testDebugUnitTest
-> Task :t:packageRelease
-> Task :t:createReleaseApkListingFileRedirect
-> Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798176081488.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798176540808.json
 
-BUILD SUCCESSFUL in 1m 57s
+BUILD SUCCESSFUL in 1m 56s
 70 actionable tasks: 70 executed
