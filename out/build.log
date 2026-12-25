@@ -24,22 +24,21 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:parseReleaseLocalResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
+> Task :t:processReleaseManifestForPackage
 > Task :t:javaPreCompileRelease
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
-> Task :t:processReleaseManifestForPackage
 > Task :t:processReleaseResources
-> Task :t:mergeExtDexRelease
-> Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
+> Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
 > Task :t:collectReleaseDependencies
-> Task :t:optimizeReleaseResources
 > Task :t:sdkReleaseDependencyData
+> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
@@ -52,11 +51,12 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:createDebugCompatibleScreenManifests
 > Task :t:extractDeepLinksDebug
 > Task :t:mergeDebugResources
+> Task :t:mergeExtDexRelease
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
 > Task :t:processDebugManifestForPackage
-> Task :t:preDebugUnitTestBuild UP-TO-DATE
 > Task :t:javaPreCompileDebug
+> Task :t:preDebugUnitTestBuild UP-TO-DATE
 > Task :t:javaPreCompileDebugUnitTest
 > Task :t:mergeDebugShaders
 > Task :t:compileDebugShaders NO-SOURCE
@@ -85,7 +85,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :t:processDebugUnitTestJavaRes
 > Task :t:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798176540808.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798176708547.json
 
-BUILD SUCCESSFUL in 1m 56s
+BUILD SUCCESSFUL in 1m 35s
 70 actionable tasks: 70 executed
