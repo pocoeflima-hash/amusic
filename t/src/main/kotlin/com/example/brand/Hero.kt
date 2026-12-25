@@ -27,6 +27,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
@@ -146,29 +152,51 @@ private fun Nothing(track: Track, playing: Boolean, position: Long, duration: Lo
             }
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+            // Kisi titik digambar sekali menjadi gambar, lalu ditempel di atas sampul.
             Box(
-                Modifier.size(min(maxWidth, maxHeight)).clip(CircleShape)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithCache {
-                        val cell = size.width / 52f
-                        val mask = Path()
-                        mask.fillType = PathFillType.EvenOdd
-                        mask.addRect(Rect(0f, 0f, size.width, size.height))
-                        for (x in 0 until 52) for (y in 0 until 52) {
-                            val cx = (x + 0.5f) * cell
-                            val cy = (y + 0.5f) * cell
-                            mask.addOval(Rect(cx - cell * 0.44f, cy - cell * 0.44f, cx + cell * 0.44f, cy + cell * 0.44f))
-                        }
-                        onDrawWithContent {
-                            drawContent()
-                            drawRect(Color.Gray, blendMode = BlendMode.Saturation)
-                            drawPath(mask, Color(0xFF0B0B0B))
-                        }
+                Modifier.size(min(maxWidth, maxHeight)).clip(CircleShape).drawWithCache {
+                    val w = size.width.toInt().coerceAtLeast(1)
+                    val h = size.height.toInt().coerceAtLeast(1)
+                    val mask = dotMask(w, h, 52)
+                    onDrawWithContent {
+                        drawContent()
+                        drawImage(mask)
                     }
-            ) { Art(track, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.value }) }
+                }
+            ) {
+                Box(Modifier.fillMaxSize().grayscale()) {
+                    Art(track, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.value })
+                }
+            }
         }
         Canvas(Modifier.align(Alignment.TopEnd).padding(18.dp).size(10.dp)) {
             drawCircle(Color(0xFFD71921), alpha = blink)
+        }
+    }
+}
+
+private fun dotMask(w: Int, h: Int, count: Int): ImageBitmap {
+    val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    canvas.drawColor(0xFF0B0B0B.toInt())
+    val hole = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    hole.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+    val cell = w / count.toFloat()
+    for (x in 0 until count) for (y in 0 until count) {
+        canvas.drawCircle((x + 0.5f) * cell, (y + 0.5f) * cell, cell * 0.44f, hole)
+    }
+    return bitmap.asImageBitmap()
+}
+
+/** Abu-abu lewat saringan warna biasa pada lapisan, tanpa mode campur khusus. */
+private fun Modifier.grayscale() = drawWithCache {
+    val paint = Paint()
+    paint.colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    onDrawWithContent {
+        drawIntoCanvas { canvas ->
+            canvas.saveLayer(Rect(Offset.Zero, size), paint)
+            drawContent()
+            canvas.restore()
         }
     }
 }
