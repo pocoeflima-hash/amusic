@@ -45,6 +45,9 @@ import com.example.music.model.PlaybackMode
 import com.example.music.model.Track
 import kotlin.math.sqrt
 
+/* Lebih dari nol saat layar penuh menutupi visualizer, supaya animasinya berhenti. */
+internal val covered = mutableIntStateOf(0)
+
 /* Status dialog milik layar asli, ditangkap dari smali supaya tombol di layar ini bisa membukanya. */
 private var queueState: MutableState<Boolean>? = null
 private var eqState: MutableState<Boolean>? = null
@@ -67,6 +70,10 @@ fun XperiaScreen(
     onFavorite: () -> Unit, onClose: () -> Unit, onEdit: () -> Unit
 ) {
     if ((preset as Enum<*>).ordinal != 1 || lyricsState?.value == true) return
+    DisposableEffect(Unit) {
+        covered.intValue++
+        onDispose { covered.intValue-- }
+    }
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("brand", Context.MODE_PRIVATE) }
     var half by remember { mutableStateOf(prefs.getBoolean("half_disc", false)) }
