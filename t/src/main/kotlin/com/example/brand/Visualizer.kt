@@ -246,10 +246,10 @@ private fun DrawScope.stardust(m: Motion, c: Color) {
         val x = ((a + m.travel * (0.03f + b * 0.07f)) % 1f) * size.width
         val band = m.level[i % BANDS]
         val y = center.y + (b - 0.5f) * size.height * (0.5f + band * 0.45f) + sin(m.time * 1.3f + i) * size.height * 0.05f
-        val r = (0.9f + (i % 4) * 0.45f + band * 2.4f + m.kick * 1.8f).dp.toPx()
+        val r = (0.7f + (i % 4) * 0.3f + band * 1.3f + m.kick * 0.9f).dp.toPx()
         val tint = light(c, (i % 5) / 5f)
         val alpha = (0.3f + band * 0.5f + m.kick * 0.4f).coerceIn(0f, 1f)
-        drawCircle(tint.copy(alpha = alpha * 0.22f), r * 2.8f, Offset(x, y))
+        drawCircle(tint.copy(alpha = alpha * 0.22f), r * 2.3f, Offset(x, y))
         drawCircle(tint.copy(alpha = alpha), r, Offset(x, y))
     }
 }
