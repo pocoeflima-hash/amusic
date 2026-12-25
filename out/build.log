@@ -28,8 +28,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseManifestForPackage
-> Task :t:mergeReleaseArtProfile
+> Task :t:mergeExtDexRelease
 > Task :t:mergeReleaseShaders
+> Task :t:mergeReleaseArtProfile
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
 > Task :t:mergeReleaseAssets
@@ -38,30 +39,29 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:processReleaseResources
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
-> Task :t:writeReleaseAppMetadata
 > Task :t:optimizeReleaseResources
+> Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:preDebugBuild UP-TO-DATE
 > Task :t:generateDebugResValues
 > Task :t:checkDebugAarMetadata
 > Task :t:mapDebugSourceSetPaths
 > Task :t:generateDebugResources
-> Task :t:mergeExtDexRelease
 > Task :t:packageDebugResources
-> Task :t:createDebugCompatibleScreenManifests
 > Task :t:parseDebugLocalResources
+> Task :t:createDebugCompatibleScreenManifests
 > Task :t:extractDeepLinksDebug
 > Task :t:processDebugMainManifest
 > Task :t:processDebugManifest
-> Task :t:mergeDebugResources
-> Task :t:preDebugUnitTestBuild UP-TO-DATE
 > Task :t:javaPreCompileDebug
+> Task :t:processDebugManifestForPackage
+> Task :t:preDebugUnitTestBuild UP-TO-DATE
 > Task :t:javaPreCompileDebugUnitTest
 > Task :t:mergeDebugShaders
-> Task :t:processDebugManifestForPackage
 > Task :t:compileDebugShaders NO-SOURCE
 > Task :t:generateDebugAssets UP-TO-DATE
 > Task :t:mergeDebugAssets
+> Task :t:mergeDebugResources
 > Task :t:processDebugResources
 > Task :t:packageDebugUnitTestForUnitTest
 > Task :t:generateDebugUnitTestConfig
@@ -85,7 +85,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798175440822.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798176081488.json
 
-BUILD SUCCESSFUL in 1m 18s
+BUILD SUCCESSFUL in 1m 57s
 70 actionable tasks: 70 executed
