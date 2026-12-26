@@ -5,16 +5,16 @@ Daemon will be stopped at the end of the build
 > Task :t:mergeReleaseJniLibFolders
 > Task :t:mergeReleaseNativeLibs
 > Task :t:checkReleaseDuplicateClasses
-> Task :t:buildKotlinToolingMetadata
-> Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
 
 > Task :t:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :t:generateReleaseResValues
+> Task :t:buildKotlinToolingMetadata
+> Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :t:extractReleaseNativeSymbolTables
-> Task :t:checkReleaseAarMetadata
 > Task :t:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :t:generateReleaseResValues
+> Task :t:checkReleaseAarMetadata
 > Task :t:mapReleaseSourceSetPaths
 > Task :t:generateReleaseResources
 > Task :t:packageReleaseResources
@@ -24,23 +24,23 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:parseReleaseLocalResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
+> Task :t:processReleaseManifestForPackage
 > Task :t:javaPreCompileRelease
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
-> Task :t:processReleaseManifestForPackage
-> Task :t:mergeReleaseArtProfile
+> Task :t:processReleaseResources
 > Task :t:mergeReleaseShaders
+> Task :t:mergeReleaseArtProfile
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
-> Task :t:processReleaseResources
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
 > Task :t:writeReleaseAppMetadata
-> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseSigningConfigVersions
+> Task :t:optimizeReleaseResources
 > Task :t:mergeExtDexRelease
 > Task :t:compileReleaseKotlin
 > Task :t:compileReleaseJavaWithJavac
@@ -53,7 +53,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798313853269.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798326202067.json
 
-BUILD SUCCESSFUL in 54s
+BUILD SUCCESSFUL in 59s
 43 actionable tasks: 43 executed
