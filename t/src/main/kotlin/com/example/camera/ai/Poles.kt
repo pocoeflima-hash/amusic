@@ -57,7 +57,7 @@ fun PolesViewer(mediaItem: MediaItem, modifier: Modifier = Modifier) {
             Text(
                 if (state == 1) "Memoles… tunggu" else if (state == 2) "Versi HD tersimpan ✓" else "✨ Poles HD",
                 color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
                     .clip(RoundedCornerShape(50))
                     .background(if (state == 0) Color(0xFFFFB300) else Color(0xFFBDBDBD))
                     .clickable(enabled = state == 0) { start(context, mediaItem) }
