@@ -24,29 +24,25 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:parseReleaseLocalResources
 > Task :t:processReleaseMainManifest
 > Task :t:processReleaseManifest
-> Task :t:processReleaseManifestForPackage
-> Task :t:javaPreCompileRelease
 > Task :t:desugarReleaseFileDependencies
+> Task :t:javaPreCompileRelease
 > Task :t:mergeReleaseStartupProfile
-> Task :t:processReleaseResources
+> Task :t:processReleaseManifestForPackage
 > Task :t:mergeReleaseArtProfile
+> Task :t:mergeExtDexRelease
 > Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
+> Task :t:processReleaseResources
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
+> Task :t:optimizeReleaseResources
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
-> Task :t:optimizeReleaseResources
-> Task :t:mergeExtDexRelease
-
 > Task :t:compileReleaseKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
-
 > Task :t:compileReleaseJavaWithJavac
 > Task :t:dexBuilderRelease
 > Task :t:mergeReleaseGlobalSynthetics
@@ -57,7 +53,7 @@ e: The daemon has terminated unexpectedly on startup attempt #1 with error code:
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798289565108.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798298020697.json
 
-BUILD SUCCESSFUL in 1m 7s
+BUILD SUCCESSFUL in 1m 26s
 43 actionable tasks: 43 executed
