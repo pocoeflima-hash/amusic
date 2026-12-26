@@ -1,0 +1,10 @@
+@file:JvmName("GalleryScreenKt")
+package com.example.ui.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.camera.model.MediaItem
+
+/* Tiruan untuk kompilasi saja; yang dipakai adalah penampil foto asli di aplikasi. */
+@Composable
+fun ZoomablePhotoViewer(mediaItem: MediaItem, modifier: Modifier = Modifier) {}
