@@ -7,8 +7,8 @@ Daemon will be stopped at the end of the build
 > Task :t:checkReleaseDuplicateClasses
 > Task :t:buildKotlinToolingMetadata
 > Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :t:generateReleaseResValues
 > Task :t:checkReleaseAarMetadata
+> Task :t:generateReleaseResValues
 
 > Task :t:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libonnxruntime.so, libonnxruntime4j_jni.so.
@@ -29,8 +29,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseResources
-> Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
+> Task :t:mergeReleaseArtProfile
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
 > Task :t:mergeReleaseAssets
@@ -39,8 +39,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
 > Task :t:writeReleaseAppMetadata
-> Task :t:writeReleaseSigningConfigVersions
 > Task :t:optimizeReleaseResources
+> Task :t:writeReleaseSigningConfigVersions
 > Task :t:mergeExtDexRelease
 > Task :t:compileReleaseKotlin
 > Task :t:compileReleaseJavaWithJavac
@@ -53,7 +53,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798287580095.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798288203225.json
 
-BUILD SUCCESSFUL in 1m 4s
+BUILD SUCCESSFUL in 58s
 43 actionable tasks: 43 executed
