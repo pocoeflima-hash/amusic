@@ -68,7 +68,7 @@ public final class Frames {
         if (tablet) {
             lens(c, 0f, top - border / 2f, Math.min(border * 0.3f, ref * 0.008f));
         } else if (type.startsWith("IPHONE")) {
-            float pw = w * 0.27f, ph = w * 0.075f, y = top + w * 0.02f;
+            float pw = w * 0.27f, ph = w * 0.075f, y = top + w * 0.025f;
             c.drawRoundRect(new RectF(-pw / 2f, y, pw / 2f, y + ph), ph / 2f, ph / 2f, p);
             lens(c, pw / 2f - ph / 2f, y + ph / 2f, ph * 0.26f);
         } else if (type.equals("NOTCH_CLASSIC")) {
@@ -83,7 +83,7 @@ public final class Frames {
             c.drawRoundRect(new RectF(-nw * 0.16f, top + nh * 0.36f, nw * 0.1f, top + nh * 0.54f),
                     nh * 0.1f, nh * 0.1f, speaker);
         } else {
-            float r = w * 0.024f, y = top + w * 0.038f;
+            float r = w * 0.024f, y = top + w * 0.044f;
             c.drawCircle(0f, y, r, p);
             lens(c, 0f, y, r * 0.6f);
         }
@@ -95,7 +95,7 @@ public final class Frames {
                                 int[] tone, float density) {
         float w = land ? body.height() : body.width();
         float h = land ? body.width() : body.height();
-        float out = Math.max(ref * 0.017f, 3f);
+        float out = Math.max(ref * 0.0095f, 2f);
         c.save();
         c.translate(body.centerX(), body.centerY());
         if (land) c.rotate(-90f);
