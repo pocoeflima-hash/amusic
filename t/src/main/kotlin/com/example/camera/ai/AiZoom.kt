@@ -34,13 +34,19 @@ object AiZoom {
     fun process(src: Bitmap, zoom: Float, lut: FloatArray?): Bitmap? {
         if (!(zoom >= MIN_ZOOM)) return null
         return try {
-            // Ukuran detail asli kira-kira lebar/zoom; diberi sedikit cadangan.
+            // Masukan AI cukup besar agar detail asli tidak terbuang; hasil kembali seukuran foto asli.
             val long = maxOf(src.width, src.height)
-            val target = (long / zoom * 1.25f).toInt().coerceIn(512, 768)
+            val target = (long / 4).coerceIn(640, 1024)
             val ratio = target.toFloat() / long
             val small = Bitmap.createScaledBitmap(src, (src.width * ratio).toInt(), (src.height * ratio).toInt(), true)
-            val out = upscale(small)
+            val big = upscale(small)
             if (small !== src) small.recycle()
+            val out = Bitmap.createScaledBitmap(big, src.width, src.height, true)
+            if (out !== big) big.recycle()
+            // Campur dengan foto asli supaya tekstur tetap alami, tidak seperti lukisan.
+            val mix = Paint(Paint.FILTER_BITMAP_FLAG)
+            mix.alpha = 115
+            Canvas(out).drawBitmap(src, 0f, 0f, mix)
             if (lut != null && lut.size >= 20) applyColor(out, lut)
             out
         } catch (e: Throwable) {
