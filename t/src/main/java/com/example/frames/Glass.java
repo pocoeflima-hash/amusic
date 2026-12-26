@@ -14,20 +14,51 @@ public final class Glass {
 
     private static synchronized Bitmap targetOf(Canvas canvas) { return targets.get(canvas); }
 
-    /** Per video frame, on the hardware encoder canvas. */
-    public static void video(Canvas canvas, Bitmap frame, RectF pill) {
-        if (canvas.isHardwareAccelerated() && frame != null && !frame.isRecycled()) lens(canvas, frame, pill);
+    /** Old per-frame hook: it ran under the overlay and only when the scene moved. Kept as a no-op. */
+    public static void video(Canvas canvas, Bitmap frame, RectF pill) {}
+
+    /**
+     * Last step of every exported video frame, above the static overlay: the glass is rebuilt from the
+     * video frame as it lies on the canvas, then the text is drawn again on top of it.
+     * The job is the encoder coroutine, which holds $config and $metadata.
+     */
+    public static void videoTop(Canvas canvas, Bitmap frame, Object job) {
+        try {
+            if (frame == null || frame.isRecycled()) return;
+            Object config = field(job, "$config"), metadata = field(job, "$metadata");
+            Class<?> type = Class.forName("com.example.watermark.WatermarkRenderer");
+            Object renderer = type.getField("INSTANCE").get(null);
+            int w = canvas.getWidth(), h = canvas.getHeight();
+            RectF pill = (RectF) type.getMethod("calculateSamplePillRect", int.class, int.class,
+                    config.getClass(), metadata.getClass()).invoke(renderer, w, h, config, metadata);
+            RectF where = (Boolean) get(config, "getShowDeviceFrame")
+                    ? (RectF) type.getMethod("calculateScreenRect", int.class, int.class, config.getClass())
+                            .invoke(renderer, w, h, config)
+                    : new RectF(0, 0, w, h);
+            lens(canvas, frame, where, pill);
+            content(canvas, pill, w, h, config, metadata);
+        } catch (Exception e) {
+            android.util.Log.e("Glass", "video glass failed", e);
+        }
+    }
+
+    private static Object field(Object o, String name) throws Exception {
+        java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
     }
 
     public static void draw(Canvas canvas, Bitmap source, RectF pill, int width, int height,
                             Object config, Object metadata) {
         Bitmap own = targetOf(canvas);
-        if (own != null) lens(canvas, own, pill);
-        else if (!canvas.isHardwareAccelerated() && source != null && !source.isRecycled()) lens(canvas, source, pill);
+        if (own != null) lens(canvas, own, null, pill);
+        else if (!canvas.isHardwareAccelerated() && source != null && !source.isRecycled()) lens(canvas, source, null, pill);
         content(canvas, pill, width, height, config, metadata);
     }
 
-    private static void lens(Canvas canvas, Bitmap src, RectF pill) {
+    /** where: the canvas area that src covers, or null when src is in canvas coordinates. */
+    private static void lens(Canvas canvas, Bitmap src, RectF where, RectF pill) {
+        if (where == null) where = new RectF(0, 0, src.getWidth(), src.getHeight());
         float d = pill.height() / 64.8f;
         float pad = (float) Math.ceil(16f * d);
         float margin = pad * 2f;
@@ -45,13 +76,14 @@ public final class Glass {
         m.postScale(s, s);
         Bitmap input = src;
         if (src.getConfig() == Bitmap.Config.HARDWARE) input = src.copy(Bitmap.Config.ARGB_8888, false);
-        cc.drawBitmap(input, m, new Paint(Paint.FILTER_BITMAP_FLAG));
+        cc.concat(m);
+        cc.drawBitmap(input, null, where, new Paint(Paint.FILTER_BITMAP_FLAG));
         int[] sharp = new int[cw * ch];
         crop.getPixels(sharp, 0, cw, 0, 0, cw, ch);
         crop.recycle();
         // clamp sampling to the part that really lies on the source
-        int x0 = Math.max(0, (int) Math.ceil((0 - ox) * s)), y0 = Math.max(0, (int) Math.ceil((0 - oy) * s));
-        int x1 = Math.min(cw - 1, (int) ((src.getWidth() - ox) * s) - 1), y1 = Math.min(ch - 1, (int) ((src.getHeight() - oy) * s) - 1);
+        int x0 = Math.max(0, (int) Math.ceil((where.left - ox) * s)), y0 = Math.max(0, (int) Math.ceil((where.top - oy) * s));
+        int x1 = Math.min(cw - 1, (int) ((where.right - ox) * s) - 1), y1 = Math.min(ch - 1, (int) ((where.bottom - oy) * s) - 1);
         if (x1 <= x0 || y1 <= y0) return;
         for (int y = 0; y < ch; y++) {
             int yy = y < y0 ? y0 : Math.min(y, y1);
@@ -60,7 +92,7 @@ public final class Glass {
                 if (xx != x || yy != y) sharp[y * cw + x] = sharp[yy * cw + xx];
             }
         }
-        int radius = Math.max(1, Math.round(3.6f * d * s));
+        int radius = Math.max(1, Math.round(2.4f * d * s));
         int[] soft = sharp.clone();
         int[] tmp = new int[cw * ch];
         for (int i = 0; i < 3; i++) {
@@ -97,8 +129,10 @@ public final class Glass {
                 float t2 = t * t;
                 float disp = bezel * (0.82f * t2 * t + 0.08f * t);
                 // slight magnification in the middle, strong bending near the rim
-                float bx = cx + extra + px * 0.93f, by = cy + extra + py * 0.90f;
-                float frost = 0.72f - 0.62f * t;
+                // rippled thickness: bends columns of the scene, strongest along the middle line
+                float wave = (float) (Math.sin(px / hh * 2.4f) * Math.cos(clamp(qy / hh) * 1.5708f)) * hh * 0.34f;
+                float bx = cx + extra + px * 0.93f + wave, by = cy + extra + py * 0.82f;
+                float frost = 0.22f * (1f - t);
                 float r, g, bl;
                 if (t > 0.3f) {
                     r = channel(sharp, soft, cw, ch, bx - nx * disp * 1.07f, by - ny * disp * 1.07f, 16, frost);
@@ -111,12 +145,12 @@ public final class Glass {
                     bl = channel(sharp, soft, cw, ch, sx, sy, 0, frost);
                 }
                 float lum = 0.299f * r + 0.587f * g + 0.114f * bl;
-                r = lum + (r - lum) * 1.25f;
-                g = lum + (g - lum) * 1.25f;
-                bl = lum + (bl - lum) * 1.25f;
+                r = lum + (r - lum) * 1.18f;
+                g = lum + (g - lum) * 1.18f;
+                bl = lum + (bl - lum) * 1.18f;
                 // keep white text readable over bright scenes, lift dark ones
-                float gain = lum > 140 ? 1f - (lum - 140) / 115f * 0.38f : 1.04f;
-                float lift = lum > 140 ? 4f : 14f;
+                float gain = lum > 150 ? 1f - (lum - 150) / 105f * 0.24f : 1.02f;
+                float lift = lum > 150 ? 2f : 7f;
                 r = r * gain + lift;
                 g = g * gain + lift;
                 bl = bl * gain + lift;
