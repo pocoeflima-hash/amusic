@@ -95,15 +95,15 @@ public final class Glass {
                 float ny = len > 0 ? Math.signum(py) * qy / len : 0f;
                 float t = clamp(1f + dist / bezel);
                 float t2 = t * t;
-                float disp = bezel * (1.15f * t2 * t + 0.08f * t);
+                float disp = bezel * (0.82f * t2 * t + 0.08f * t);
                 // slight magnification in the middle, strong bending near the rim
                 float bx = cx + extra + px * 0.93f, by = cy + extra + py * 0.90f;
-                float frost = 0.9f - 0.75f * t;
+                float frost = 0.72f - 0.62f * t;
                 float r, g, bl;
                 if (t > 0.3f) {
-                    r = channel(sharp, soft, cw, ch, bx - nx * disp * 1.16f, by - ny * disp * 1.16f, 16, frost);
+                    r = channel(sharp, soft, cw, ch, bx - nx * disp * 1.07f, by - ny * disp * 1.07f, 16, frost);
                     g = channel(sharp, soft, cw, ch, bx - nx * disp, by - ny * disp, 8, frost);
-                    bl = channel(sharp, soft, cw, ch, bx - nx * disp * 0.84f, by - ny * disp * 0.84f, 0, frost);
+                    bl = channel(sharp, soft, cw, ch, bx - nx * disp * 0.93f, by - ny * disp * 0.93f, 0, frost);
                 } else {
                     float sx = bx - nx * disp, sy = by - ny * disp;
                     r = channel(sharp, soft, cw, ch, sx, sy, 16, frost);
@@ -111,21 +111,21 @@ public final class Glass {
                     bl = channel(sharp, soft, cw, ch, sx, sy, 0, frost);
                 }
                 float lum = 0.299f * r + 0.587f * g + 0.114f * bl;
-                r = lum + (r - lum) * 1.35f;
-                g = lum + (g - lum) * 1.35f;
-                bl = lum + (bl - lum) * 1.35f;
+                r = lum + (r - lum) * 1.25f;
+                g = lum + (g - lum) * 1.25f;
+                bl = lum + (bl - lum) * 1.25f;
                 // keep white text readable over bright scenes, lift dark ones
-                float gain = lum > 140 ? 1f - (lum - 140) / 115f * 0.28f : 1.04f;
+                float gain = lum > 140 ? 1f - (lum - 140) / 115f * 0.38f : 1.04f;
                 float lift = lum > 140 ? 4f : 14f;
                 r = r * gain + lift;
                 g = g * gain + lift;
                 bl = bl * gain + lift;
-                float light = t2 * t2 * t2 * 55f;
+                float light = t2 * t2 * t2 * 40f;
                 float edge = clamp(1f + dist / rimW);
                 if (edge > 0) {
                     float dot = nx * -0.5f + ny * -0.866f;
-                    float facing = dot > 0 ? dot * dot * 215f : dot * dot * 140f;
-                    light += edge * edge * (facing + 38f);
+                    float facing = dot > 0 ? dot * dot * 175f : dot * dot * 110f;
+                    light += edge * edge * (facing + 28f);
                 }
                 float v = py / hh;
                 if (v < -0.2f && t < 0.92f) light += (-0.2f - v) * 34f * clamp((0.92f - t) * 4f);
