@@ -1,0 +1,53 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.10.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :t:preBuild UP-TO-DATE
+> Task :t:preReleaseBuild UP-TO-DATE
+> Task :t:mergeReleaseJniLibFolders
+> Task :t:mergeReleaseNativeLibs NO-SOURCE
+> Task :t:stripReleaseDebugSymbols NO-SOURCE
+> Task :t:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :t:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :t:checkReleaseDuplicateClasses
+> Task :t:javaPreCompileRelease
+> Task :t:checkReleaseAarMetadata
+> Task :t:generateReleaseResValues
+> Task :t:mapReleaseSourceSetPaths
+> Task :t:generateReleaseResources
+> Task :t:mergeReleaseResources
+> Task :t:packageReleaseResources
+> Task :t:createReleaseCompatibleScreenManifests
+> Task :t:extractDeepLinksRelease
+> Task :t:parseReleaseLocalResources
+> Task :t:processReleaseMainManifest
+> Task :t:processReleaseManifest
+> Task :t:desugarReleaseFileDependencies
+> Task :t:mergeReleaseStartupProfile
+> Task :t:processReleaseManifestForPackage
+> Task :t:mergeReleaseArtProfile
+> Task :t:mergeExtDexRelease
+> Task :t:mergeReleaseShaders
+> Task :t:compileReleaseShaders NO-SOURCE
+> Task :t:generateReleaseAssets UP-TO-DATE
+> Task :t:mergeReleaseAssets
+> Task :t:compressReleaseAssets
+> Task :t:extractReleaseVersionControlInfo
+> Task :t:processReleaseJavaRes NO-SOURCE
+> Task :t:collectReleaseDependencies
+> Task :t:processReleaseResources
+> Task :t:sdkReleaseDependencyData
+> Task :t:mergeReleaseJavaResource
+> Task :t:compileReleaseJavaWithJavac
+> Task :t:dexBuilderRelease
+> Task :t:mergeReleaseGlobalSynthetics
+> Task :t:writeReleaseAppMetadata
+> Task :t:writeReleaseSigningConfigVersions
+> Task :t:optimizeReleaseResources
+> Task :t:mergeDexRelease
+> Task :t:compileReleaseArtProfile
+> Task :t:packageRelease
+> Task :t:createReleaseApkListingFileRedirect
+> Task :t:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798312189179.json
+
+BUILD SUCCESSFUL in 28s
+37 actionable tasks: 37 executed
