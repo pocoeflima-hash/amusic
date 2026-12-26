@@ -43,7 +43,7 @@ fun SwipeViewer(
     mediaItem: MediaItem, onDismiss: () -> Unit, onShare: () -> Unit, onInfo: () -> Unit, onOpen: () -> Unit, onDelete: () -> Unit
 ) {
     Box(
-        Modifier.fillMaxSize().pointerInput(Unit) {
+        Modifier.fillMaxSize().pointerInput(mediaItem.getUri()) {
             // Hanya mengamati, tidak memakan sentuhan, jadi zoom dan tombol tetap berfungsi.
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -58,7 +58,7 @@ fun SwipeViewer(
                 }
                 val dx = last.x - down.position.x
                 val dy = last.y - down.position.y
-                val zoomed = (scale?.floatValue ?: 1f) > 1.05f
+                val zoomed = !mediaItem.isVideo() && (scale?.floatValue ?: 1f) > 1.05f
                 if (!many && !zoomed && abs(dx) > 60.dp.toPx() && abs(dx) > abs(dy) * 1.8f) move(if (dx < 0) 1 else -1)
             }
         }
