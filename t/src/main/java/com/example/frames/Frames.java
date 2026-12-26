@@ -17,6 +17,10 @@ public final class Frames {
         RectF outer = new RectF(screen);
         outer.inset(-bez, -bez);
         boolean tablet = type.equals("TABLET_PAD");
+        // thicker body than the flat placeholder underneath
+        float grow = ref * (tablet ? 0.006f : 0.012f);
+        outer.inset(-grow, -grow);
+        corner += grow;
 
         // metal body ring with banded reflections
         int[] tone = tone(type);
@@ -24,10 +28,12 @@ public final class Frames {
         metal.setShader(new LinearGradient(outer.left, outer.top, outer.right, outer.bottom,
                 new int[]{tone[0], tone[1], tone[2], tone[1], tone[0]},
                 new float[]{0f, 0.22f, 0.5f, 0.78f, 1f}, Shader.TileMode.CLAMP));
+
+        buttons(c, outer, ref, type, land, tone, density);
         ring(c, outer, corner, screen, inner, metal);
 
         // black glass border around the display
-        float rail = Math.max(bez * 0.34f, 1.5f);
+        float rail = grow + Math.max(bez * 0.2f, 1f);
         RectF glass = inset(outer, rail);
         Paint black = new Paint(Paint.ANTI_ALIAS_FLAG);
         black.setColor(0xFF050507);
@@ -38,8 +44,14 @@ public final class Frames {
         stroke(c, inset(outer, line * 1.6f), Math.max(corner - line, 0f), line, 0x55000000);
         stroke(c, inset(glass, -line * 0.5f), Math.max(corner - rail, inner), line, 0x70FFFFFF);
         stroke(c, screen, inner, line * 0.8f, 0x30FFFFFF);
+        stroke(c, outer, corner, line * 0.8f, 0xFF0A0A0D);
+        stroke(c, inset(outer, grow * 0.55f), Math.max(corner - grow * 0.55f, 0f), line * 1.2f, 0x66FFFFFF);
+        antennas(c, outer, grow, ref, land);
+        if (!tablet && !type.equals("SLIM_BEZEL") && !type.equals("NOTCH_CLASSIC")) {
+            speaker(c, screen, bez + grow - rail, ref, land);
+        }
 
-        cutout(c, screen, bez - rail, ref, type, land, tablet);
+        cutout(c, screen, bez + grow - rail, ref, type, land, tablet);
     }
 
     private static void cutout(Canvas c, RectF s, float border, float ref, String type,
@@ -56,7 +68,7 @@ public final class Frames {
         if (tablet) {
             lens(c, 0f, top - border / 2f, Math.min(border * 0.3f, ref * 0.008f));
         } else if (type.startsWith("IPHONE")) {
-            float pw = w * 0.27f, ph = w * 0.075f, y = top + w * 0.03f;
+            float pw = w * 0.27f, ph = w * 0.075f, y = top + w * 0.02f;
             c.drawRoundRect(new RectF(-pw / 2f, y, pw / 2f, y + ph), ph / 2f, ph / 2f, p);
             lens(c, pw / 2f - ph / 2f, y + ph / 2f, ph * 0.26f);
         } else if (type.equals("NOTCH_CLASSIC")) {
@@ -71,10 +83,79 @@ public final class Frames {
             c.drawRoundRect(new RectF(-nw * 0.16f, top + nh * 0.36f, nw * 0.1f, top + nh * 0.54f),
                     nh * 0.1f, nh * 0.1f, speaker);
         } else {
-            float r = w * 0.024f, y = top + w * 0.052f;
+            float r = w * 0.024f, y = top + w * 0.038f;
             c.drawCircle(0f, y, r, p);
             lens(c, 0f, y, r * 0.6f);
         }
+        c.restore();
+    }
+
+    /** Side keys, drawn before the body so only the protruding part shows. */
+    private static void buttons(Canvas c, RectF body, float ref, String type, boolean land,
+                                int[] tone, float density) {
+        float w = land ? body.height() : body.width();
+        float h = land ? body.width() : body.height();
+        float out = Math.max(ref * 0.017f, 3f);
+        c.save();
+        c.translate(body.centerX(), body.centerY());
+        if (land) c.rotate(-90f);
+        float l = -w / 2f, r = w / 2f, t = -h / 2f;
+        if (type.equals("TABLET_PAD")) {
+            key(c, r - w * 0.2f, t - out, r - w * 0.08f, t + out, tone, out);
+            key(c, r - out, t + h * 0.08f, r + out, t + h * 0.15f, tone, out);
+            key(c, r - out, t + h * 0.16f, r + out, t + h * 0.23f, tone, out);
+        } else if (type.startsWith("IPHONE")) {
+            key(c, l - out, t + h * 0.16f, l + out, t + h * 0.20f, tone, out);
+            key(c, l - out, t + h * 0.23f, l + out, t + h * 0.31f, tone, out);
+            key(c, l - out, t + h * 0.33f, l + out, t + h * 0.41f, tone, out);
+            key(c, r - out, t + h * 0.26f, r + out, t + h * 0.39f, tone, out);
+        } else {
+            key(c, r - out, t + h * 0.19f, r + out, t + h * 0.31f, tone, out);
+            key(c, r - out, t + h * 0.34f, r + out, t + h * 0.42f, tone, out);
+        }
+        c.restore();
+    }
+
+    private static void key(Canvas c, float left, float top, float right, float bottom,
+                            int[] tone, float out) {
+        RectF k = new RectF(left, top, right, bottom);
+        float radius = out * 0.6f;
+        boolean horizontal = k.width() > k.height();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(left, top, horizontal ? left : right, horizontal ? bottom : top,
+                new int[]{tone[2], tone[0], tone[1]}, null, Shader.TileMode.CLAMP));
+        c.drawRoundRect(k, radius, radius, p);
+        stroke(c, k, radius, Math.max(out * 0.14f, 0.8f), 0xC0101014);
+    }
+
+    /** Small insulating breaks in the metal rail. */
+    private static void antennas(Canvas c, RectF body, float grow, float ref, boolean land) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0x99101014);
+        float g = ref * 0.009f;
+        if (land) {
+            for (float x : new float[]{body.left + body.width() * 0.11f, body.right - body.width() * 0.11f}) {
+                c.drawRect(x, body.top, x + g, body.top + grow, p);
+                c.drawRect(x, body.bottom - grow, x + g, body.bottom, p);
+            }
+        } else {
+            for (float y : new float[]{body.top + body.height() * 0.11f, body.bottom - body.height() * 0.11f}) {
+                c.drawRect(body.left, y, body.left + grow, y + g, p);
+                c.drawRect(body.right - grow, y, body.right, y + g, p);
+            }
+        }
+    }
+
+    /** Earpiece slit in the top border. */
+    private static void speaker(Canvas c, RectF s, float border, float ref, boolean land) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFF3A3C45);
+        float half = ref * 0.08f, thick = Math.max(border * 0.3f, 1f);
+        c.save();
+        c.translate(s.centerX(), s.centerY());
+        if (land) c.rotate(-90f);
+        float y = -(land ? s.width() : s.height()) / 2f - border / 2f;
+        c.drawRoundRect(new RectF(-half, y - thick / 2f, half, y + thick / 2f), thick, thick, p);
         c.restore();
     }
 
