@@ -3,57 +3,26 @@ Daemon will be stopped at the end of the build
 > Task :t:preBuild UP-TO-DATE
 > Task :t:preReleaseBuild UP-TO-DATE
 > Task :t:mergeReleaseJniLibFolders
-> Task :t:checkReleaseDuplicateClasses
-> Task :t:buildKotlinToolingMetadata
-> Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :t:mergeReleaseNativeLibs
-> Task :t:checkReleaseAarMetadata
-> Task :t:generateReleaseResValues
-> Task :t:mapReleaseSourceSetPaths
-> Task :t:generateReleaseResources
-> Task :t:mergeReleaseResources
-> Task :t:packageReleaseResources
+> Task :t:mergeReleaseNativeLibs FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798286215349.json
 
-> Task :t:stripReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libonnxruntime.so, libonnxruntime4j_jni.so.
+FAILURE: Build failed with an exception.
 
-> Task :t:extractReleaseNativeSymbolTables
-> Task :t:createReleaseCompatibleScreenManifests
-> Task :t:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :t:extractDeepLinksRelease
-> Task :t:parseReleaseLocalResources
-> Task :t:processReleaseMainManifest
-> Task :t:processReleaseManifest
-> Task :t:desugarReleaseFileDependencies
-> Task :t:javaPreCompileRelease
-> Task :t:mergeReleaseStartupProfile
-> Task :t:processReleaseManifestForPackage
-> Task :t:mergeReleaseArtProfile
-> Task :t:mergeReleaseShaders
-> Task :t:compileReleaseShaders NO-SOURCE
-> Task :t:generateReleaseAssets UP-TO-DATE
-> Task :t:mergeReleaseAssets
-> Task :t:compressReleaseAssets
-> Task :t:extractReleaseVersionControlInfo
-> Task :t:processReleaseResources
-> Task :t:collectReleaseDependencies
-> Task :t:mergeExtDexRelease
-> Task :t:sdkReleaseDependencyData
-> Task :t:writeReleaseAppMetadata
-> Task :t:writeReleaseSigningConfigVersions
-> Task :t:optimizeReleaseResources
-> Task :t:compileReleaseKotlin
-> Task :t:compileReleaseJavaWithJavac NO-SOURCE
-> Task :t:dexBuilderRelease
-> Task :t:mergeReleaseGlobalSynthetics
-> Task :t:processReleaseJavaRes
-> Task :t:mergeReleaseJavaResource
-> Task :t:mergeDexRelease
-> Task :t:compileReleaseArtProfile
-> Task :t:packageRelease
-> Task :t:createReleaseApkListingFileRedirect
-> Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798285606873.json
+* What went wrong:
+Execution failed for task ':t:mergeReleaseNativeLibs'.
+> Could not resolve all files for configuration ':t:releaseRuntimeClasspath'.
+   > Could not resolve com.microsoft.onnxruntime:onnxruntime-android:1.19.2.
+     Required by:
+         project :t
+      > Could not resolve com.microsoft.onnxruntime:onnxruntime-android:1.19.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.19.2/onnxruntime-android-1.19.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.19.2/onnxruntime-android-1.19.2.pom'. Received status code 429 from server: Too Many Requests
 
-BUILD SUCCESSFUL in 28s
-42 actionable tasks: 42 executed
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 22s
+2 actionable tasks: 2 executed
