@@ -9,8 +9,8 @@ Daemon will be stopped at the end of the build
 > Task :t:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :t:checkReleaseDuplicateClasses
 > Task :t:javaPreCompileRelease
-> Task :t:checkReleaseAarMetadata
 > Task :t:generateReleaseResValues
+> Task :t:checkReleaseAarMetadata
 > Task :t:mapReleaseSourceSetPaths
 > Task :t:generateReleaseResources
 > Task :t:mergeReleaseResources
@@ -23,8 +23,8 @@ Daemon will be stopped at the end of the build
 > Task :t:desugarReleaseFileDependencies
 > Task :t:mergeReleaseStartupProfile
 > Task :t:processReleaseManifestForPackage
-> Task :t:mergeReleaseArtProfile
 > Task :t:mergeExtDexRelease
+> Task :t:mergeReleaseArtProfile
 > Task :t:mergeReleaseShaders
 > Task :t:compileReleaseShaders NO-SOURCE
 > Task :t:generateReleaseAssets UP-TO-DATE
@@ -32,22 +32,22 @@ Daemon will be stopped at the end of the build
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
 > Task :t:processReleaseJavaRes NO-SOURCE
-> Task :t:collectReleaseDependencies
 > Task :t:processReleaseResources
-> Task :t:sdkReleaseDependencyData
+> Task :t:collectReleaseDependencies
 > Task :t:mergeReleaseJavaResource
 > Task :t:compileReleaseJavaWithJavac
 > Task :t:dexBuilderRelease
 > Task :t:mergeReleaseGlobalSynthetics
-> Task :t:writeReleaseAppMetadata
-> Task :t:writeReleaseSigningConfigVersions
+> Task :t:sdkReleaseDependencyData
 > Task :t:optimizeReleaseResources
 > Task :t:mergeDexRelease
+> Task :t:writeReleaseAppMetadata
 > Task :t:compileReleaseArtProfile
+> Task :t:writeReleaseSigningConfigVersions
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798312189179.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798313038085.json
 
-BUILD SUCCESSFUL in 28s
+BUILD SUCCESSFUL in 34s
 37 actionable tasks: 37 executed
