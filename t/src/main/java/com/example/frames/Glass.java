@@ -283,7 +283,7 @@ public final class Glass {
         }
         if (!showBadge) return;
         float slotRight = (specsW > 0 ? divX - 11f * d : pill.right - pad);
-        float centerX = slotRight - Math.min(badgeW, slot) / 2f + num(config, "getBrandBadgeOffsetX") * pill.width();
+        float centerX = slotRight - Math.max(badgeW, slot) / 2f + num(config, "getBrandBadgeOffsetX") * pill.width();
         float centerY = cy + num(config, "getBrandBadgeOffsetY") * pill.height();
         RectF badge = new RectF(centerX - badgeW / 2f, centerY - badgeH / 2f, centerX + badgeW / 2f, centerY + badgeH / 2f);
         float round = leica ? badgeH / 2f : 6f * d * badgeScale;
