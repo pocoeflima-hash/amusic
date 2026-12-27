@@ -36,22 +36,64 @@ object AiZoom {
         return try {
             // Masukan AI cukup besar agar detail asli tidak terbuang; hasil kembali seukuran foto asli.
             val long = maxOf(src.width, src.height)
-            val target = (long / 4).coerceIn(640, 1024)
+            // Makin tinggi zoom, makin sedikit detail asli: AI bekerja dekat resolusi optik yang sebenarnya.
+            val target = (long * 1.6f / zoom).toInt().coerceIn(704, 1024)
             val ratio = target.toFloat() / long
             val small = Bitmap.createScaledBitmap(src, (src.width * ratio).toInt(), (src.height * ratio).toInt(), true)
             val big = upscale(small)
+            sharpen(big, 2, 0.5f)
+            sharpen(big, 24, 0.15f)
             if (small !== src) small.recycle()
             val out = Bitmap.createScaledBitmap(big, src.width, src.height, true)
             if (out !== big) big.recycle()
             // Campur dengan foto asli supaya tekstur tetap alami, tidak seperti lukisan.
             val mix = Paint(Paint.FILTER_BITMAP_FLAG)
-            mix.alpha = 115
+            mix.alpha = 56
             Canvas(out).drawBitmap(src, 0f, 0f, mix)
             if (lut != null && lut.size >= 20) applyColor(out, lut)
             out
         } catch (e: Throwable) {
             Log.w("AiZoom", "AI zoom gagal", e)
             null
+        }
+    }
+
+    /** Unsharp mask pada kecerahan saja (tidak menambah bintik warna), diproses langsung di bitmap. */
+    private fun sharpen(bitmap: Bitmap, radius: Int, amount: Float) {
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        val luma = ByteArray(w * h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            luma[i] = ((((c ushr 16) and 255) * 77 + ((c ushr 8) and 255) * 150 + (c and 255) * 29) ushr 8).toByte()
+        }
+        // rata-rata kotak dua arah
+        val rows = ByteArray(w * h)
+        for (y in 0 until h) box(luma, rows, y * w, 1, w, radius)
+        val soft = ByteArray(w * h)
+        for (x in 0 until w) box(rows, soft, x, w, h, radius)
+        for (i in pixels.indices) {
+            val diff = (luma[i].toInt() and 255) - (soft[i].toInt() and 255)
+            if (diff > -3 && diff < 3) continue
+            val add = (diff * amount).toInt().coerceIn(-28, 28)
+            val c = pixels[i]
+            val r = (((c ushr 16) and 255) + add).coerceIn(0, 255)
+            val g = (((c ushr 8) and 255) + add).coerceIn(0, 255)
+            val b = ((c and 255) + add).coerceIn(0, 255)
+            pixels[i] = (255 shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
+    }
+
+    private fun box(src: ByteArray, dst: ByteArray, start: Int, step: Int, n: Int, r: Int) {
+        var sum = 0
+        for (i in -r..r) sum += src[start + i.coerceIn(0, n - 1) * step].toInt() and 255
+        for (i in 0 until n) {
+            dst[start + i * step] = (sum / (2 * r + 1)).toByte()
+            sum += (src[start + (i + r + 1).coerceAtMost(n - 1) * step].toInt() and 255) -
+                (src[start + (i - r).coerceAtLeast(0) * step].toInt() and 255)
         }
     }
 

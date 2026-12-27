@@ -77,7 +77,7 @@ private fun start(context: Context, item: MediaItem) {
     worker.execute {
         val ok = try {
             val source = load(app, uri)
-            val result = AiZoom.process(source, 4f, null)
+            val result = AiZoom.process(source, 10f, null)
             if (result != null) {
                 save(app, result, name.substringBeforeLast('.') + "_HD.jpg", taken)
                 result.recycle()
