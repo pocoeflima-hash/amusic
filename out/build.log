@@ -4,9 +4,9 @@ Daemon will be stopped at the end of the build
 > Task :t:preReleaseBuild UP-TO-DATE
 > Task :t:mergeReleaseJniLibFolders
 > Task :t:mergeReleaseNativeLibs
-> Task :t:checkReleaseDuplicateClasses
 > Task :t:buildKotlinToolingMetadata
 > Task :t:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :t:checkReleaseDuplicateClasses
 > Task :t:generateReleaseResValues
 > Task :t:checkReleaseAarMetadata
 
@@ -36,12 +36,12 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:mergeReleaseAssets
 > Task :t:compressReleaseAssets
 > Task :t:extractReleaseVersionControlInfo
+> Task :t:mergeExtDexRelease
 > Task :t:collectReleaseDependencies
 > Task :t:sdkReleaseDependencyData
 > Task :t:writeReleaseAppMetadata
 > Task :t:writeReleaseSigningConfigVersions
 > Task :t:optimizeReleaseResources
-> Task :t:mergeExtDexRelease
 > Task :t:compileReleaseKotlin
 > Task :t:compileReleaseJavaWithJavac
 > Task :t:dexBuilderRelease
@@ -53,7 +53,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :t:packageRelease
 > Task :t:createReleaseApkListingFileRedirect
 > Task :t:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798382027110.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798382704419.json
 
-BUILD SUCCESSFUL in 57s
+BUILD SUCCESSFUL in 1m 18s
 43 actionable tasks: 43 executed
