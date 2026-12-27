@@ -67,3 +67,4 @@ fun SwipeViewer(
         key(mediaItem.getUri()) { MediaViewerDialog(mediaItem, onDismiss, onShare, onInfo, onOpen, onDelete) }
     }
 }
+fun currentList(): List<Any?> = items

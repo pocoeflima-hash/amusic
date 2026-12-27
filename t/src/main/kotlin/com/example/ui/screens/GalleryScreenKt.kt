@@ -13,3 +13,12 @@ fun ZoomablePhotoViewer(mediaItem: MediaItem, modifier: Modifier = Modifier) {}
 fun MediaViewerDialog(
     mediaItem: MediaItem, onDismiss: () -> Unit, onShare: () -> Unit, onInfo: () -> Unit, onOpen: () -> Unit, onDelete: () -> Unit
 ) {}
+
+@Composable
+fun MediaGridTile(mediaItem: MediaItem, onClick: () -> Unit) {}
+
+@Composable
+fun GalleryScreen(
+    mediaList: List<MediaItem>, onBack: () -> Unit, onDeleteMedia: (MediaItem) -> Unit,
+    onShareMedia: (MediaItem) -> Unit, onOpenExternal: (MediaItem) -> Unit
+) {}
